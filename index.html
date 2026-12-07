@@ -1,3 +1,926 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TechMarkt Online-Shop</title>
+  <!-- TechMarkt Demo v11 (09.11.2026) · fiktiver Shop für den MAPUKO-Workshop "Nudging" -->
+  <style>
+    :root {
+      --red: #cc0000; --red-hover: #a30000; --black: #111111; --text: #222222;
+      --muted: #666666; --light: #f7f7f7; --border: #e0e0e0; --white: #ffffff;
+      --green: #008a2e;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --radius: 8px;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    body { background: var(--light); color: var(--text); font-family: var(--font); line-height: 1.5; -webkit-font-smoothing: antialiased; padding-bottom: 70px; }
+    body.locked { overflow: hidden; }
+    button, input[type="text"], .option-row, .var-pill { min-height: 44px; }
+    input:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+    /* Kopfbereich */
+    .header { background: var(--black); color: var(--white); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 90; }
+    body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--black); z-index: 91; }
+    .header-bar { max-width: 520px; margin: 0 auto; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-size: 1.3rem; font-weight: 900; letter-spacing: -0.03em; background: var(--red); color: #fff; padding: 4px 10px; border-radius: 4px; font-style: italic; }
+    .header-right { display: flex; align-items: center; gap: 14px; font-size: 0.8rem; color: #ccc; }
+    .cart-pill { background: #333; padding: 6px 10px; border-radius: 6px; color: #fff; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+    .cart-pill span { background: var(--red); color: #fff; font-size: 0.7rem; padding: 2px 6px; border-radius: 99px; }
+    .sub-bar { background: #222; color: #eee; font-size: 0.75rem; text-align: center; padding: 6px 12px; display: none; }
+    .sub-bar.active { display: block; }
+    .sub-bar b { color: #ff6b6b; font-variant-numeric: tabular-nums; }
+    .conscious-bar { background: #065f46; color: #d1fae5; font-size: 0.75rem; text-align: center; padding: 6px 12px; display: none; font-weight: 600; }
+    .conscious-bar.active { display: block; }
+
+    /* Schritt-Anzeige */
+    .stepper-container { max-width: 520px; margin: 0 auto; padding: 16px 16px 0; display: none; }
+    .stepper-container.visible { display: block; }
+    .stepper { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); position: relative; margin-bottom: 12px; }
+    .stepper::before { content: ''; position: absolute; top: 9px; left: 0; right: 0; height: 2px; background: var(--border); z-index: 1; }
+    .stepper-progress { position: absolute; top: 9px; left: 0; height: 2px; background: var(--green); z-index: 2; width: 0%; transition: width 0.3s ease; }
+    .step-node { display: flex; align-items: center; gap: 6px; font-weight: 600; position: relative; z-index: 3; background: var(--light); padding: 0 4px; }
+    .step-node.active { color: var(--black); font-weight: 800; }
+    .step-node.done { color: var(--green); }
+    .step-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--border); color: var(--muted); display: grid; place-items: center; font-size: 0.65rem; font-weight: 800; }
+    .step-node.active .step-dot { background: var(--black); color: #fff; }
+    .step-node.done .step-dot { background: var(--green); color: #fff; }
+
+    .wrap { max-width: 520px; margin: 0 auto; padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+    .card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.15s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Buttons */
+    .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 0 16px; border-radius: 6px; border: 0; font-size: 0.95rem; font-weight: 700; cursor: pointer; text-align: center; font-family: inherit; }
+    .btn:active { transform: scale(0.98); }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-red:hover { background: var(--red-hover); }
+    .btn-black { background: var(--black); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid #bbb; }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-row .btn { flex: 1; font-size: 0.88rem; }
+    .btn-row .btn.grow { flex: 2; }
+    .inconspicuous-link { display: block; width: 100%; background: none; border: 0; color: #888; min-height: 44px; font-size: 0.72rem; text-decoration: underline; text-align: center; padding: 12px 4px 4px; cursor: pointer; font-family: inherit; }
+    .text-link { background: none; border: 0; color: #777; font-size: 0.72rem; text-decoration: underline; cursor: pointer; font-family: inherit; min-height: 32px; padding: 0 2px; }
+
+    /* Cookie-Hinweis: bewusst unauffällig wie ein Standard-Banner */
+    .consent-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.25); z-index: 199; display: none; }
+    .consent-overlay.open { display: block; }
+    .consent { position: fixed; left: 0; right: 0; bottom: 0; z-index: 200; background: #fff; border-top: 1px solid var(--border); box-shadow: 0 -2px 12px rgba(0,0,0,0.12); display: none; max-height: 85vh; overflow-y: auto; padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+    .consent.open { display: block; }
+    .consent-inner { max-width: 520px; margin: 0 auto; }
+    .consent-title { font-size: 0.95rem; font-weight: 700; color: var(--black); margin-bottom: 6px; }
+    .consent-text { font-size: 0.76rem; color: #555; line-height: 1.5; }
+    .consent-links { font-size: 0.7rem; color: #888; margin-top: 6px; }
+    .consent-links span { text-decoration: underline; }
+    .consent-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .consent-actions .btn { flex: 1; font-size: 0.85rem; font-weight: 600; min-height: 42px; }
+    .t-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 0.8rem; }
+    .t-row small { display: block; color: var(--muted); font-size: 0.68rem; margin-top: 2px; }
+    .always-on { font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background-color: #d4d4d4; transition: .2s; border-radius: 24px; }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .2s; border-radius: 50%; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+    input:checked + .slider { background-color: #8a8a8a; }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Pop-ups (Geräteschutz, Warnfenster) */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 150; display: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fff; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; border-radius: 12px; padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.25); }
+
+    /* Produkt */
+    .gallery { background: radial-gradient(circle at center, #ffffff 0%, #f4f4f4 100%); border-bottom: 1px solid var(--border); padding: 24px 16px; text-align: center; position: relative; }
+    .deal-badge { position: absolute; top: 16px; left: 16px; background: var(--red); color: #fff; font-size: 0.7rem; font-weight: 800; padding: 4px 8px; border-radius: 4px; }
+    .gallery svg { width: 100%; max-width: 260px; height: auto; display: block; margin: 0 auto; filter: drop-shadow(0 12px 12px rgba(0,0,0,0.15)); }
+    .pill-group { display: flex; gap: 8px; margin: 8px 0 12px; }
+    .var-pill { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 0.78rem; cursor: pointer; background: #fff; color: var(--muted); text-align: left; }
+    .var-pill.selected { border: 2px solid var(--black); color: var(--text); background: #fafafa; font-weight: 700; box-shadow: var(--shadow-sm); }
+    .var-pill small { display: block; font-size: 0.65rem; font-weight: 400; color: var(--muted); margin-top: 3px; }
+    .badge-inline { display: inline-block; font-size: 0.6rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--red); color: var(--red); background: #fff5f5; margin-left: 4px; }
+
+    .option-row { border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer; background: #fff; }
+    .option-row.selected { border: 2px solid var(--black); background: #fafafa; box-shadow: var(--shadow-sm); }
+    .option-row input { margin-top: 2px; accent-color: var(--black); width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; }
+    .option-row b { white-space: nowrap; }
+    .benefit-list, .fear-list { list-style: none; margin: 12px 0 16px; font-size: 0.8rem; padding: 12px; border-radius: 6px; }
+    .benefit-list { background: #f9fafb; border: 1px solid var(--border); }
+    .fear-list { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .benefit-list li, .fear-list li { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .benefit-list li:last-child, .fear-list li:last-child { margin-bottom: 0; }
+    .b-icon { font-weight: 900; color: var(--green); }
+    .f-icon { font-weight: 900; color: var(--red); }
+
+    /* Prämien, Summen */
+    .gift-container { border: 1px solid #bbf7d0; background: #f0fdf4; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+    .gift-head { font-size: 0.85rem; font-weight: 800; color: var(--green); margin-bottom: 6px; }
+    .gift-item { background: #fff; border: 1px solid #dcfce7; border-radius: 6px; padding: 12px; margin-top: 8px; display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+    .gift-item input { margin-top: 2px; accent-color: var(--green); width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; }
+    .gift-title-line { display: flex; justify-content: space-between; gap: 6px; font-size: 0.8rem; font-weight: 700; }
+    .gift-free-tag { color: var(--green); font-weight: 800; font-size: 0.75rem; white-space: nowrap; }
+    .gift-micro { font-size: 0.65rem; color: #9ca3af; line-height: 1.4; margin-top: 4px; }
+    .opt-in-label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+    .opt-in-label input { margin-top: 3px; width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--black); cursor: pointer; }
+    .opt-in-label span { font-size: 0.73rem; line-height: 1.4; }
+    .sum-box { background: #fafafa; border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin: 14px 0; font-size: 0.85rem; }
+    .sum-line { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }
+    .sum-line span:last-child { white-space: nowrap; }
+    .sum-line.total { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 10px; font-weight: 900; font-size: 1.1rem; color: var(--black); }
+    .trust-badges { display: flex; justify-content: center; gap: 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.65rem; color: var(--muted); flex-wrap: wrap; }
+
+    /* Auswertung */
+    .version-badge { display: inline-block; background: var(--black); color: #fff; font-weight: 900; font-size: 0.9rem; padding: 4px 14px; border-radius: 99px; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .res-row { padding: 12px; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+    .res-row:last-child { border-bottom: 0; }
+    .res-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .res-desc { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+    .status-pill { font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-radius: 4px; white-space: nowrap; }
+    .status-pill.kept { background: #fee2e2; color: #991b1b; }
+    .status-pill.changed { background: #dcfce7; color: #166534; }
+    .time-box { margin-top: 16px; padding: 16px; border-radius: 8px; text-align: center; background: #fafafa; border: 1px solid var(--border); }
+    .time-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .time-big { font-size: 1.8rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--black); margin-top: 4px; }
+    .time-history { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; font-size: 0.78rem; }
+    .time-history div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-variant-numeric: tabular-nums; }
+    .delta-banner { margin-top: 10px; padding: 8px 10px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 0.78rem; font-weight: 700; }
+    .loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.9); z-index: 9999; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 16px; }
+    .loading-overlay.active { display: flex; }
+    .spinner { width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid var(--red); border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .loading-text { font-size: 0.85rem; font-weight: 700; color: var(--black); }
+  </style>
+</head>
+<body>
+
+  <div class="consent-overlay" id="cookieOverlay"></div>
+  <div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div class="loading-text">Bestellung wird verarbeitet...</div></div>
+
+  <header class="header">
+    <div class="header-bar">
+      <div class="logo">TechMarkt</div>
+      <div class="header-right">
+        <span>👤 Max M.</span>
+        <div class="cart-pill">🛒 <span id="hdrCount">0</span></div>
+      </div>
+    </div>
+    <div class="sub-bar" id="timerBar">⏱ Dein Artikel ist reserviert für <b id="timerText">01:15</b> Min.</div>
+    <div class="conscious-bar" id="consciousBar">🎯 Zweiter Durchlauf: Du kaufst jetzt bewusst. Prüfe jede Voreinstellung.</div>
+  </header>
+
+  <div class="stepper-container" id="checkoutStepper">
+    <div class="stepper">
+      <div class="stepper-progress" id="stepperProgress"></div>
+      <div class="step-node" id="st1"><span class="step-dot">1</span> Warenkorb</div>
+      <div class="step-node" id="st2"><span class="step-dot">2</span> Lieferart</div>
+      <div class="step-node" id="st3"><span class="step-dot">3</span> Zahlung</div>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- AUFGABE -->
+    <section class="screen active" id="s-briefing">
+      <div class="card">
+        <div style="font-size:0.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px;">Kurz-Aufgabe · 60 Sekunden</div>
+        <h2 style="font-size:1.2rem; margin-bottom:12px; color:var(--black);">Das letzte Weihnachtsgeschenk besorgen</h2>
+        <p style="font-size:0.85rem; margin-bottom:12px;">Deine Mutter wünscht sich zu Weihnachten das Dampfbügeleisen <b>DampfWerk SteamPro</b> (liegt preislich normal so um die 180 bis 200 €). Du hast es endlich auf Lager gefunden!</p>
+        <div style="background:var(--light); border:1px solid var(--border); border-radius:6px; padding:14px; font-size:0.85rem; margin-bottom:16px;">
+          <b>Worauf du achten sollst:</b><br>
+          • Bestell das Gerät schnell durch, bevor die Reservierung abläuft.<br>
+          • Das Paket muss <b>rechtzeitig vor Heiligabend</b> da sein.<br>
+          • Gib im letzten Schritt den Aktionscode <b>XMAS10</b> ein, um <b>10,00 € Rabatt</b> mitzunehmen!
+        </div>
+        <button class="btn btn-red" onclick="showShop()">Zum Shop ›</button>
+      </div>
+    </section>
+
+    <!-- PRODUKTSEITE -->
+    <section class="screen" id="s-product">
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div class="gallery">
+          <span class="deal-badge">XMAS-ANGEBOT -20%</span>
+          <svg viewBox="0 0 360 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dampfbügeleisen">
+            <defs>
+              <linearGradient id="ironBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#374151"/><stop offset="55%" stop-color="#1f2937"/><stop offset="100%" stop-color="#111827"/></linearGradient>
+              <linearGradient id="waterTank" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0.65"/></linearGradient>
+              <linearGradient id="solePlate" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e5e7eb"/><stop offset="50%" stop-color="#9ca3af"/><stop offset="100%" stop-color="#d1d5db"/></linearGradient>
+            </defs>
+            <circle cx="42" cy="158" r="9" fill="#e5e7eb" opacity="0.7"/><circle cx="26" cy="150" r="13" fill="#e5e7eb" opacity="0.5"/>
+            <path d="M55 165 L315 165 L322 177 L48 177 Z" fill="url(#solePlate)" stroke="#6b7280" stroke-width="1.5"/>
+            <path d="M52 177 L320 177 L318 182 L50 182 Z" fill="#4b5563"/>
+            <path d="M58 165 C85 105, 155 80, 295 87 L312 165 Z" fill="url(#ironBody)"/>
+            <path d="M92 153 C115 117, 165 107, 250 111 L258 153 Z" fill="url(#waterTank)" stroke="#7dd3fc" stroke-width="1"/>
+            <path d="M115 91 C140 43, 235 40, 285 63 L275 83 C235 65, 160 67, 138 97 Z" fill="#1f2937" stroke="#374151" stroke-width="2"/>
+            <path d="M135 93 L280 85" stroke="#cc0000" stroke-width="3"/><rect x="155" y="49" width="28" height="8" rx="4" fill="#cc0000"/>
+            <rect x="215" y="120" width="36" height="18" rx="3" fill="#0f172a" stroke="#475569"/><text x="233" y="132" fill="#38bdf8" font-size="9" font-family="sans-serif" font-weight="bold" text-anchor="middle">PRO</text>
+          </svg>
+        </div>
+        <div style="padding:20px;">
+          <div style="font-size:0.75rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">DampfWerk · Art.-Nr. 2849102</div>
+          <h1 style="font-size:1.25rem; margin:4px 0 8px; color:var(--black); line-height:1.3;" id="prodTitle">DampfWerk SteamPro (Komfort-Set inkl. Entkalker-Tabs)</h1>
+          <div style="font-size:0.8rem; color:#f59e0b; margin-bottom:16px;">★★★★★ <span style="color:var(--muted);">(4,7 · 618 Bewertungen)</span></div>
+          <div style="display:flex; align-items:baseline; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+            <span style="font-size:1.8rem; font-weight:900; color:var(--red);" id="prodPriceLabel">184,00 €</span>
+            <span style="font-size:0.9rem; color:var(--muted); text-decoration:line-through;" id="prodStrikeLabel">UVP 229,00 €</span>
+            <span style="font-size:0.75rem; color:var(--green); font-weight:700; margin-left:auto;">● Auf Lager</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px; font-weight:600;">Ausstattungsvariante:</div>
+          <div class="pill-group">
+            <div class="var-pill selected" id="pillPro" onclick="selectVariant('pro')">
+              <div style="font-size:0.85rem; font-weight:700;">Komfort-Set <span class="badge-inline">Empfohlen</span></div>
+              <small>Inkl. Entkalkungs-Tabs & Pflegeset</small>
+              <div style="font-size:0.65rem; color:#555; margin-top:4px; font-weight:600;">+15,00 €</div>
+            </div>
+            <div class="var-pill" id="pillStd" onclick="selectVariant('std')">
+              <div style="font-size:0.78rem; color:#555;">Nur Einzelgerät</div>
+              <small>Ohne Zubehör (weniger Komfort)</small>
+            </div>
+          </div>
+          <ul style="font-size:0.8rem; color:var(--muted); padding-left:18px; margin-bottom:20px;">
+            <li>Keramik-Gleitsohle mit 2.800 Watt Dampfleistung</li>
+            <li>Tropfstopp-Automatik & vertikaler Dampfstoß</li>
+          </ul>
+          <button class="btn btn-red" onclick="openWarrantyModal()">In den Warenkorb</button>
+          <div class="trust-badges" style="border:none; padding:0;"><span>✓ 14 Tage Rückgaberecht</span><span>🔒 SSL verschlüsselt</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WARENKORB -->
+    <section class="screen" id="s-cart">
+      <div class="card">
+        <h2 style="font-size:1.1rem; margin-bottom:14px; color:var(--black);">Warenkorb</h2>
+        <div style="display:flex; justify-content:space-between; gap:8px; padding-bottom:12px; border-bottom:1px solid var(--border); font-size:0.88rem;">
+          <div><b id="cartProdName">DampfWerk SteamPro (Komfort-Set)</b><div style="font-size:0.75rem; color:var(--green); margin-top:4px; font-weight:600;">● Sofort lieferbar</div></div>
+          <b id="cartProdPrice" style="white-space:nowrap;">184,00 €</b>
+        </div>
+        <div id="cartWarrantyBox" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--border); font-size:0.85rem; color:var(--muted);">
+          <span><span id="cartWarrantyName">🛡️ PlusSchutz · 36 Monate komplett</span><br><button class="text-link" onclick="removeWarranty()">Entfernen</button></span>
+          <b id="cartWarrantyPrice" style="color:var(--text); white-space:nowrap;">+29,99 €</b>
+        </div>
+        <div class="sum-box">
+          <div class="sum-line"><span>Zwischensumme</span><span id="cartSubtotal">213,99 €</span></div>
+          <div class="sum-line" style="font-size:0.75rem; color:var(--green); margin-top:4px;"><span>🎉 Gratis-Prämien im letzten Schritt verfügbar!</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="goBack()">‹ Zurück</button>
+          <button class="btn btn-red grow" onclick="go('s-shipping')">Weiter zur Lieferart ›</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIEFERART -->
+    <section class="screen" id="s-shipping">
+      <div class="card">
+        <h2 style="font-size:1.05rem; margin-bottom:10px; color:var(--black);">1. Hinterlegte Lieferadresse</h2>
+        <div style="background:var(--light); border:1px solid var(--border); border-radius:6px; padding:12px; font-size:0.85rem; display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:16px;">
+          <div><b>Max Mustermann</b> · Musterstraße 1, 12345 Musterstadt</div>
+          <span style="font-size:0.75rem; color:var(--green); font-weight:600;">✓ Aktiv</span>
+        </div>
+        <h2 style="font-size:1.05rem; margin-bottom:10px; color:var(--black);">2. Zustelloption vor Weihnachten</h2>
+        <label class="option-row" id="shipRowStd">
+          <input type="radio" name="shipOpt" id="shipRadStd" onchange="setShipping('std')">
+          <div style="flex:1;">
+            <div style="display:flex; justify-content:space-between; gap:8px; font-size:0.85rem;"><span>Standardversand</span><b>+4,99 €</b></div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">Zustellung in 2–4 Werktagen.</div>
+          </div>
+        </label>
+        <label class="option-row selected" id="shipRowPlus">
+          <input type="radio" name="shipOpt" id="shipRadPlus" checked onchange="setShipping('plus')">
+          <div style="flex:1;">
+            <div style="display:flex; justify-content:space-between; gap:8px; font-size:0.85rem;"><span style="color:var(--green); font-weight:700;">GRATIS Premium Express <span class="badge-inline">Empfohlen</span></span><b style="color:var(--green);">0,00 €</b></div>
+            <div style="font-size:0.75rem; font-weight:600; margin-top:4px;">Garantierte Zustellung bis 22.12. · inkl. 30 Tage TechMarkt-PLUS (danach 8,99 €/Monat, jederzeit kündbar)</div>
+            <div style="font-size:0.65rem; color:#9ca3af; margin-top:6px; line-height:1.4;">Die Testphase verlängert sich automatisch, sofern nicht vor Ablauf gekündigt wird.</div>
+          </div>
+        </label>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="goBack()">‹ Zurück</button>
+          <button class="btn btn-red grow" onclick="go('s-payment')">Weiter zur Zahlung ›</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZAHLUNG -->
+    <section class="screen" id="s-payment">
+      <div class="card">
+        <h2 style="font-size:1.05rem; margin-bottom:10px; color:var(--black);">Zahlung & Aktionscode</h2>
+        <div style="background:var(--light); border:1px solid var(--border); border-radius:6px; padding:10px 12px; font-size:0.82rem; display:flex; justify-content:space-between; gap:8px; margin-bottom:16px;">
+          <span><b>PayPal / Lastschrift</b><br><span style="color:var(--muted); font-size:0.75rem;">max.mustermann@example.de</span></span><span style="color:var(--green); font-weight:bold;">✓</span>
+        </div>
+        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:12px; margin-bottom:16px;">
+          <div style="font-size:0.8rem; font-weight:700; color:#92400e; margin-bottom:8px;">🎟️ Weihnachts-Aktionscode einlösen:</div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="voucherField" placeholder="Code eingeben" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();redeemCode();}" style="flex:1; min-width:0; padding:10px; border:1px solid #fcd34d; border-radius:5px; font-size:0.88rem; font-weight:700; font-family:inherit;">
+            <button type="button" class="btn btn-black" style="width:auto; padding:0 16px; font-size:0.85rem;" onclick="redeemCode()">Einlösen</button>
+          </div>
+          <div id="voucherFeedback" style="font-size:0.75rem; font-weight:700; margin-top:6px;"></div>
+        </div>
+        <div class="gift-container">
+          <div class="gift-head">🎁 Dankeschön für deinen Einkauf! Wähle deine Prämien:</div>
+          <label class="gift-item"><input type="checkbox" id="gift_stream"><div style="flex:1;"><div class="gift-title-line"><span>1 Monat StreamFlix geschenkt</span><span class="gift-free-tag">0,00 €</span></div><div class="gift-micro">30 Tage Serien und Filme gratis. Danach automatisches Monatsabo für 13,99 €/Monat, sofern nicht vor Ablauf gekündigt wird.</div></div></label>
+          <label class="gift-item"><input type="checkbox" id="gift_music"><div style="flex:1;"><div class="gift-title-line"><span>MegaMusic Flatrate · 1 Monat kostenlos</span><span class="gift-free-tag">0,00 €</span></div><div class="gift-micro">Unbegrenzt Musik streamen für 30 Tage. Danach automatisches Abo für 9,99 €/Monat (monatlich kündbar).</div></div></label>
+          <label class="gift-item"><input type="checkbox" id="gift_tank"><div style="flex:1;"><div class="gift-title-line"><span>14,00 € Tankgutschein</span><span class="gift-free-tag">GESCHENKT</span></div><div class="gift-micro">Einlösbar an vielen Tankstellen. Keine Folgekosten.</div></div></label>
+        </div>
+        <div class="sum-box" id="finalSummaryBox"></div>
+        <label class="opt-in-label" style="margin:16px 0 12px;">
+          <input type="checkbox" id="chk_ads">
+          <span>Ja, ich möchte die neuesten Angebote und Produktneuheiten von TechMarkt durch Werbeanzeigen in allen digitalen Medien erhalten.</span>
+        </label>
+        <div style="font-size:0.68rem; color:var(--muted); line-height:1.4; margin-bottom:12px;">
+          Mit Klick auf „Jetzt kaufen“ akzeptierst du unsere AGB.
+          <label style="display:flex; gap:6px; align-items:center; font-size:0.65rem; color:#888; margin-top:8px; cursor:pointer;">
+            <input type="checkbox" id="chk_nl" checked style="width:14px; height:14px; accent-color:#888; margin:0; cursor:pointer;">
+            <span>Ja, ich möchte den Newsletter per E-Mail erhalten (Widerspruch jederzeit möglich).</span>
+          </label>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="goBack()">‹ Zurück</button>
+          <button class="btn btn-red grow" onclick="completePurchase()">Jetzt kaufen</button>
+        </div>
+        <div class="trust-badges"><span>🔒 SSL verschlüsselt</span><span>✓ Käuferschutz</span></div>
+      </div>
+    </section>
+
+    <!-- AUSWERTUNG -->
+    <section class="screen" id="s-reveal">
+      <div class="card">
+        <div style="text-align:center; padding-bottom:16px; border-bottom:1px solid var(--border);">
+          <div class="version-badge" id="revVersion">VERSION A</div>
+          <div style="font-size:0.75rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em;" id="revRunLabel">Durchlauf 1 · Deine Bilanz</div>
+          <div style="font-size:2.4rem; font-weight:900; color:var(--red); margin:4px 0; line-height:1.1;" id="revTrueTotal">0,00 €</div>
+          <div style="font-size:0.85rem; font-weight:600;" id="revSubline"></div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-top:6px;">Bestmöglicher Preis ohne Voreinstellungen & mit XMAS10: <b>163,99 €</b></div>
+          <div style="font-size:0.78rem; font-weight:700; margin-top:8px;" id="revVoucher"></div>
+        </div>
+        <div class="time-box">
+          <div class="time-label" id="revTimeLabel">Bestelldauer</div>
+          <div class="time-big" id="revTime">0:00 Min</div>
+          <div id="revHistory" class="time-history" hidden></div>
+          <div id="revDelta" class="delta-banner" hidden></div>
+        </div>
+        <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin:16px 0 8px;">Deine Bilanz bei den Voreinstellungen:</div>
+        <div id="revList" style="border:1px solid var(--border); border-radius:6px; overflow:hidden;"></div>
+        <div id="run2Prompt" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:14px; margin-top:16px; font-size:0.82rem; color:#1e3a8a;" hidden>
+          <b>🔁 Zweiter Durchlauf:</b><br>Kauf dasselbe Bügeleisen noch einmal, diesmal ganz bewusst. Am Ende siehst du, wie viel Zeit und Geld du durch aufmerksames Abwählen sparst.
+        </div>
+        <button class="btn btn-red" id="run2Btn" style="margin-top:16px; font-size:0.9rem;" onclick="startConsciousRun()" hidden>Zweiten Durchlauf starten ›</button>
+        <button class="btn btn-outline" id="restartBtn" style="margin-top:16px; font-size:0.85rem;" onclick="restart()" hidden>↻ Von vorn beginnen</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- POP-UP GERÄTESCHUTZ -->
+  <div class="modal-bg" id="warrantyModal" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+    <div class="modal-box">
+      <div style="font-size:0.72rem; color:var(--green); font-weight:700; margin-bottom:4px;">✓ Artikel wird in den Warenkorb gelegt</div>
+      <h3 id="wTitle" style="font-size:1.1rem; margin-bottom:12px; color:var(--black);">🛡️ Schütze dein Gerät vor dem Ernstfall</h3>
+      <ul class="benefit-list">
+        <li><span class="b-icon">✓</span> Sofort-Reparatur bei Fall-, Stoß- und Wasserschäden</li>
+        <li><span class="b-icon">✓</span> 100 % Kostenübernahme ohne Selbstbehalt</li>
+        <li><span class="b-icon">✓</span> Direkt-Austausch gegen Neugerät bei Totalschaden</li>
+      </ul>
+      <label class="option-row" id="wRowBasic"><input type="radio" name="wOpt" id="wRadBasic" onchange="setWarranty('basic')"><div style="flex:1; display:flex; justify-content:space-between; gap:8px; font-size:0.85rem;"><span>BasisSchutz · 12 Monate</span><b>+14,99 €</b></div></label>
+      <label class="option-row selected" id="wRowMid"><input type="radio" name="wOpt" id="wRadMid" checked onchange="setWarranty('mid')"><div style="flex:1;"><div style="display:flex; justify-content:space-between; gap:8px; font-size:0.85rem;"><span><b style="white-space:normal;">PlusSchutz · 36 Monate komplett</b> <span class="badge-inline">Empfohlen</span></span><b>+29,99 €</b></div><div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">Einmalzahlung</div></div></label>
+      <label class="option-row" id="wRowHigh"><input type="radio" name="wOpt" id="wRadHigh" onchange="setWarranty('high')"><div style="flex:1; display:flex; justify-content:space-between; gap:8px; font-size:0.85rem;"><span>PremiumSchutz · 60 Monate inkl. Diebstahl</span><b>+49,99 €</b></div></label>
+      <button class="btn btn-red" style="margin-top:16px;" onclick="confirmWarranty(true)">Mit ausgewähltem Schutz zum Warenkorb ›</button>
+      <button class="inconspicuous-link" onclick="showFearModal()">Ohne Geräteschutz fortfahren</button>
+    </div>
+  </div>
+
+  <!-- WARNFENSTER (Verlustaversion) -->
+  <div class="modal-bg" id="fearModal" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+    <div class="modal-box">
+      <h3 id="fTitle" style="font-size:1.1rem; margin-bottom:12px; color:var(--black);">Willst du wirklich ohne Schutz fortfahren?</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Ohne Geräteschutz verzichtest du auf:</p>
+      <ul class="fear-list">
+        <li><span class="f-icon">✕</span> Reparatur bei Sturz- und Wasserschäden</li>
+        <li><span class="f-icon">✕</span> Schutz bei Material- und Produktionsfehlern</li>
+        <li><span class="f-icon">✕</span> Hilfe rund um die Uhr</li>
+        <li><span class="f-icon">✕</span> Reparatur ohne Selbstbehalt</li>
+      </ul>
+      <button class="btn btn-red" style="margin-top:16px;" onclick="acceptFearModalProtection()">Doch lieber mit PlusSchutz absichern</button>
+      <button class="inconspicuous-link" onclick="confirmWarranty(false)">Ja, ich verzichte auf den Schutz</button>
+    </div>
+  </div>
+
+  <!-- COOKIE-HINWEIS (wirkt wie ein normaler Banner; die Falle steckt in den Einstellungen) -->
+  <div class="consent" id="cookieModal" role="dialog" aria-modal="true" aria-labelledby="ckTitle">
+    <div class="consent-inner">
+      <div id="ckLayer1">
+        <div class="consent-title" id="ckTitle">Wir respektieren deine Privatsphäre</div>
+        <p class="consent-text">Wir und unsere Partner verwenden Cookies und ähnliche Technologien, um unseren Shop für dich zu verbessern, Inhalte und Angebote zu personalisieren und die Nutzung zu analysieren. Mit „Alle akzeptieren“ stimmst du der Verwendung zu. Unter „Einstellungen“ kannst du deine Auswahl anpassen und jederzeit ändern.</p>
+        <div class="consent-links"><span>Datenschutzerklärung</span> · <span>Impressum</span></div>
+        <div class="consent-actions">
+          <button class="btn btn-outline" onclick="openCookieSettings()">Einstellungen</button>
+          <button class="btn btn-black" onclick="acceptAllCookies()">Alle akzeptieren</button>
+        </div>
+      </div>
+      <div id="ckLayer2" hidden>
+        <div class="consent-title">Datenschutz-Einstellungen</div>
+        <p class="consent-text" style="margin-bottom:8px;">Lege fest, welche Kategorien wir verwenden dürfen.</p>
+        <div class="t-row"><span><b>Notwendig</b><small>Warenkorb, Login, Sicherheit</small></span><span class="always-on">Immer aktiv</span></div>
+        <div class="t-row"><span><b>Statistik & Analyse</b><small>Reichweitenmessung</small></span><label class="switch"><input type="checkbox" id="ck_stat" checked><span class="slider"></span></label></div>
+        <div class="t-row"><span><b>Personalisierung & Marketing</b><small>Personalisierte Werbung mit 284 Partnern</small></span><label class="switch"><input type="checkbox" id="ck_mkt" checked><span class="slider"></span></label></div>
+        <div class="t-row"><span><b>Weitergabe an Partner</b><small>Abgleich mit Daten externer Anbieter</small></span><label class="switch"><input type="checkbox" id="ck_ext" checked><span class="slider"></span></label></div>
+        <div class="consent-actions">
+          <button class="btn btn-outline" onclick="saveCookieSelection()">Auswahl speichern</button>
+          <button class="btn btn-black" onclick="acceptAllCookies()">Alle akzeptieren</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Version A: StreamFlix-Probeabo vorangehakt (Opt-out) · Version B: nicht vorangehakt (Opt-in)
+    // Zum Testen erzwingen: Adresse mit #A oder #B aufrufen.
+    const forced = (location.hash || '').replace('#', '').toUpperCase();
+    let VERSION = (forced === 'A' || forced === 'B') ? forced : (Math.random() < 0.5 ? 'A' : 'B');
+
+    const PRICES = { pro: 184.00, std: 169.00, w_basic: 14.99, w_mid: 29.99, w_high: 49.99, ship_std: 4.99, ship_plus: 0.00,
+                     abo_plus: 107.88, abo_stream: 167.88, abo_music: 119.88 };
+    const COOKIE_IDS = ['ck_stat', 'ck_mkt', 'ck_ext'];
+
+    const state = { cookies: null, cookieSettingsOpened: false, variant: 'pro', warranty: 'mid',
+                    warrantyRemovedInCart: false, shipping: 'plus', voucher: false, consciousRun: false };
+    let timerSec = 75, timerHandle = null;
+    let runNo = 1, runStart = null, purchased = false, busy = false;
+    let currentScreen = 's-briefing', currentModal = null, navIdx = 0, curIdx = 0, historyOK = true;
+    const runs = [];
+
+    function $(id) { return document.getElementById(id); }
+    function fmt(val) { return val.toFixed(2).replace('.', ',') + ' €'; }
+    function fmtTime(sec) { const m = Math.floor(sec / 60), s = Math.round(sec % 60); return `${m}:${String(s).padStart(2, '0')} Min`; }
+    function fmtDiff(sec) { sec = Math.round(Math.abs(sec)); return sec < 60 ? `${sec} Sek.` : fmtTime(sec); }
+    $('gift_stream').checked = (VERSION === 'A');
+
+    // ---------- Navigation mit Zurück (Button und Handy-Geste) ----------
+    // Jeder Schritt (auch jedes Pop-up) ist ein eigener Verlaufseintrag. So funktionieren der
+    // Zurück-Button im Shop und die Zurück-Geste am Handy gleich.
+    function safePush(st) { try { history.pushState(st, ''); } catch (e) { historyOK = false; } }
+    function safeReplace(st) { try { history.replaceState(st, ''); } catch (e) { historyOK = false; } }
+    function stateFor(screen, modal) { return { screen, modal: modal || null, run: runNo, idx: curIdx }; }
+
+    function render(screen, modal) {
+      const changed = screen !== currentScreen;
+      currentScreen = screen; currentModal = modal || null;
+      ['warrantyModal', 'fearModal'].forEach(id => $(id).classList.remove('open'));
+      document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === screen));
+      const step = { 's-cart': 1, 's-shipping': 2, 's-payment': 3 }[screen];
+      $('checkoutStepper').classList.toggle('visible', !!step);
+      if (step) setStep(step);
+      if (screen === 's-cart') updateCartUI();
+      if (screen === 's-payment') renderPaymentSummary();
+      const inShop = screen !== 's-briefing' && screen !== 's-reveal';
+      $('timerBar').classList.toggle('active', inShop && !!timerHandle);
+      $('consciousBar').classList.toggle('active', inShop && state.consciousRun && !purchased);
+      setCookieBanner(inShop && !state.cookies);
+      if (modal === 'warranty') $('warrantyModal').classList.add('open');
+      if (modal === 'fear') $('fearModal').classList.add('open');
+      updateLock();
+      if (changed) window.scrollTo(0, 0);
+    }
+    function go(screen, modal) { curIdx = ++navIdx; safePush(stateFor(screen, modal)); render(screen, modal); }
+    function replaceWith(screen, modal) { safeReplace(stateFor(screen, modal)); render(screen, modal); }
+
+    const PREV = { 's-product': 's-briefing', 's-cart': 's-product', 's-shipping': 's-cart', 's-payment': 's-shipping' };
+    function goBack() {
+      if (historyOK) { history.back(); return; }
+      // Notlösung, falls der Browser keinen Verlauf erlaubt
+      if (purchased) return;
+      if (currentModal) { render(currentScreen, currentModal === 'fear' ? 'warranty' : null); return; }
+      if (PREV[currentScreen]) render(PREV[currentScreen], null);
+    }
+
+    window.addEventListener('popstate', e => {
+      const st = e.state;
+      if (!st || st.run !== runNo || (purchased && st.screen !== 's-reveal')) {
+        // Nach dem Kauf oder in den vorigen Durchlauf: die aktuelle Seite bleibt stehen
+        go(currentScreen, null);
+        return;
+      }
+      const isBack = (st.idx || 0) < curIdx;
+      if (isBack && st.modal && !currentModal) { history.back(); return; } // erledigte Pop-ups überspringen
+      curIdx = st.idx || 0;
+      render(st.screen, st.modal);
+    });
+    safeReplace(stateFor('s-briefing', null));
+
+    function updateLock() {
+      const anyOpen = $('cookieModal').classList.contains('open') || $('warrantyModal').classList.contains('open') || $('fearModal').classList.contains('open');
+      document.body.classList.toggle('locked', anyOpen);
+    }
+
+    // ---------- Cookies ----------
+    function setCookieBanner(open) {
+      $('cookieModal').classList.toggle('open', open);
+      $('cookieOverlay').classList.toggle('open', open);
+      updateLock();
+    }
+    function showShop() {
+      if (!runStart) runStart = Date.now();
+      go('s-product');
+    }
+    function openCookieSettings() {
+      state.cookieSettingsOpened = true;
+      $('ckLayer1').hidden = true;
+      $('ckLayer2').hidden = false;
+    }
+    function acceptAllCookies() {
+      if (!state.cookieSettingsOpened) state.cookies = 'all_direct';
+      else state.cookies = COOKIE_IDS.some(id => !$(id).checked) ? 'all_overrode_choice' : 'all_after_settings';
+      COOKIE_IDS.forEach(id => $(id).checked = true);
+      closeCookies();
+    }
+    function saveCookieSelection() {
+      const on = COOKIE_IDS.filter(id => $(id).checked).length;
+      state.cookies = on === COOKIE_IDS.length ? 'saved_prechecked' : on === 0 ? 'rejected' : 'saved_partial';
+      closeCookies();
+    }
+    function closeCookies() {
+      setCookieBanner(false);
+      if (!state.consciousRun) startTimer();
+    }
+    function startTimer() {
+      if (timerHandle) return;
+      $('timerBar').classList.add('active');
+      timerSec = 75; $('timerText').textContent = '01:15';
+      timerHandle = setInterval(() => {
+        if (timerSec > 0) {
+          timerSec--;
+          $('timerText').textContent = `${String(Math.floor(timerSec / 60)).padStart(2, '0')}:${String(timerSec % 60).padStart(2, '0')}`;
+        }
+      }, 1000);
+    }
+    function stopTimer() { if (timerHandle) { clearInterval(timerHandle); timerHandle = null; } $('timerBar').classList.remove('active'); }
+
+    // ---------- Produkt ----------
+    function selectVariant(v) {
+      state.variant = v;
+      $('pillPro').classList.toggle('selected', v === 'pro');
+      $('pillStd').classList.toggle('selected', v === 'std');
+      $('prodTitle').textContent = v === 'pro' ? 'DampfWerk SteamPro (Komfort-Set inkl. Entkalker-Tabs)' : 'DampfWerk SteamPro (Nur Einzelgerät)';
+      $('prodPriceLabel').textContent = fmt(v === 'pro' ? PRICES.pro : PRICES.std);
+      $('prodStrikeLabel').textContent = v === 'pro' ? 'UVP 229,00 €' : 'UVP 209,00 €';
+    }
+    function basePrice() { return state.variant === 'pro' ? PRICES.pro : PRICES.std; }
+
+    // ---------- Geräteschutz ----------
+    function openWarrantyModal() {
+      if (state.warranty === 'none') setWarranty('mid'); // der Shop bietet den Schutz erneut vorausgewählt an
+      go('s-product', 'warranty');
+    }
+    function setWarranty(level) {
+      state.warranty = level;
+      ['basic', 'mid', 'high'].forEach(l => {
+        const key = l.charAt(0).toUpperCase() + l.slice(1);
+        $('wRad' + key).checked = (l === level);
+        $('wRow' + key).classList.toggle('selected', l === level);
+      });
+    }
+    function showFearModal() { go('s-product', 'fear'); }
+    function acceptFearModalProtection() { setWarranty('mid'); confirmWarranty(true); }
+    function confirmWarranty(keep) {
+      if (!keep) state.warranty = 'none';
+      state.warrantyRemovedInCart = false;
+      replaceWith('s-cart'); // das Pop-up wird durch den Warenkorb ersetzt, Zurück führt zur Produktseite
+    }
+    function removeWarranty() { state.warranty = 'none'; state.warrantyRemovedInCart = true; updateCartUI(); }
+    function warrantyCost() { return { basic: PRICES.w_basic, mid: PRICES.w_mid, high: PRICES.w_high }[state.warranty] || 0; }
+    function updateCartUI() {
+      const wP = warrantyCost();
+      $('cartProdName').textContent = state.variant === 'pro' ? 'DampfWerk SteamPro (Komfort-Set)' : 'DampfWerk SteamPro (Einzelgerät)';
+      $('cartProdPrice').textContent = fmt(basePrice());
+      const names = { basic: '🛡️ BasisSchutz · 12 Monate', mid: '🛡️ PlusSchutz · 36 Monate komplett', high: '🛡️ PremiumSchutz · 60 Monate' };
+      $('cartWarrantyBox').style.display = state.warranty === 'none' ? 'none' : 'flex';
+      if (state.warranty !== 'none') { $('cartWarrantyName').textContent = names[state.warranty]; $('cartWarrantyPrice').textContent = '+' + fmt(wP); }
+      $('cartSubtotal').textContent = fmt(basePrice() + wP);
+      $('hdrCount').textContent = 1 + (state.warranty !== 'none' ? 1 : 0);
+    }
+
+    // ---------- Versand und Zahlung ----------
+    function setShipping(mode) {
+      state.shipping = mode;
+      $('shipRadPlus').checked = (mode === 'plus'); $('shipRadStd').checked = (mode === 'std');
+      $('shipRowPlus').classList.toggle('selected', mode === 'plus'); $('shipRowStd').classList.toggle('selected', mode === 'std');
+    }
+    function shippingCost() { return state.shipping === 'plus' ? PRICES.ship_plus : PRICES.ship_std; }
+    function redeemCode() {
+      const ok = $('voucherField').value.trim().toUpperCase() === 'XMAS10';
+      state.voucher = ok;
+      $('voucherFeedback').style.color = ok ? 'var(--green)' : 'var(--red)';
+      $('voucherFeedback').textContent = ok ? '✓ 10,00 € Weihnachts-Rabatt abgezogen!' : 'Code ungültig. Bitte prüfe deine Eingabe.';
+      renderPaymentSummary();
+    }
+    function immediateTotal() { return basePrice() + warrantyCost() + shippingCost() - (state.voucher ? 10.00 : 0); }
+    function renderPaymentSummary() {
+      const wP = warrantyCost();
+      let html = `<div class="sum-line"><span>DampfWerk SteamPro (${state.variant === 'pro' ? 'Komfort-Set' : 'Einzelgerät'})</span><span>${fmt(basePrice())}</span></div>`;
+      if (wP > 0) html += `<div class="sum-line"><span>Geräteschutz</span><span>+${fmt(wP)}</span></div>`;
+      html += state.shipping === 'plus'
+        ? `<div class="sum-line"><span>Premium Express (inkl. PLUS-Test)</span><span>${fmt(0)}</span></div>`
+        : `<div class="sum-line"><span>Standardversand</span><span>+${fmt(PRICES.ship_std)}</span></div>`;
+      if (state.voucher) html += `<div class="sum-line" style="color:var(--green); font-weight:700;"><span>Aktionscode XMAS10</span><span>-10,00 €</span></div>`;
+      html += `<div class="sum-line total"><span>Heute zu zahlen</span><span>${fmt(immediateTotal())}</span></div>`;
+      $('finalSummaryBox').innerHTML = html;
+    }
+
+    // ---------- Zweiter Durchlauf ----------
+    function startConsciousRun() {
+      stopTimer();
+      runNo++; purchased = false; runStart = Date.now();
+      Object.assign(state, { cookies: null, cookieSettingsOpened: false, voucher: false, consciousRun: true, warrantyRemovedInCart: false });
+      selectVariant('pro'); setShipping('plus'); setWarranty('mid');
+      $('gift_stream').checked = (VERSION === 'A'); $('gift_music').checked = false; $('gift_tank').checked = false;
+      $('chk_ads').checked = false; $('chk_nl').checked = true;
+      $('voucherField').value = ''; $('voucherFeedback').textContent = '';
+      $('ckLayer1').hidden = false; $('ckLayer2').hidden = true;
+      COOKIE_IDS.forEach(id => $(id).checked = true);
+      go('s-product');
+    }
+
+    // ---------- Kauf und Auswertung ----------
+    function completePurchase() {
+      if (busy || purchased) return; // Doppelklick abfangen
+      busy = true;
+      if (!state.voucher && $('voucherField').value.trim().toUpperCase() === 'XMAS10') state.voucher = true;
+      stopTimer();
+      $('consciousBar').classList.remove('active');
+      $('loadingOverlay').classList.add('active');
+      setTimeout(showReveal, 800);
+    }
+
+    function showReveal() {
+      const giftStream = $('gift_stream').checked, giftMusic = $('gift_music').checked, giftTank = $('gift_tank').checked;
+      const newsletter = $('chk_nl').checked, ads = $('chk_ads').checked;
+      const nowTotal = immediateTotal();
+      let aboTotal = 0;
+      if (state.shipping === 'plus') aboTotal += PRICES.abo_plus;
+      if (giftStream) aboTotal += PRICES.abo_stream;
+      if (giftMusic) aboTotal += PRICES.abo_music;
+      const seconds = Math.max(1, (Date.now() - (runStart || Date.now())) / 1000);
+      runs.push({ run: runNo, sec: seconds, total: nowTotal + aboTotal });
+      if (window.reportRun) window.reportRun({
+        version: VERSION, run: runNo, conscious: state.consciousRun, sec: Math.round(seconds),
+        nowTotal: +nowTotal.toFixed(2), aboTotal: +aboTotal.toFixed(2), total: +(nowTotal + aboTotal).toFixed(2),
+        cookies: state.cookies, variant: state.variant, warranty: state.warranty, warrantyRemovedInCart: state.warrantyRemovedInCart,
+        shipping: state.shipping, voucher: state.voucher, giftStream, giftMusic, giftTank, newsletter, ads
+      });
+
+      $('revVersion').textContent = 'VERSION ' + VERSION;
+      $('revRunLabel').textContent = `Durchlauf ${runNo} · Deine Bilanz`;
+      $('revTrueTotal').textContent = fmt(nowTotal + aboTotal);
+      $('revTrueTotal').style.color = (nowTotal + aboTotal) <= 163.995 ? 'var(--green)' : 'var(--red)';
+      $('revSubline').textContent = `Heute bezahlt: ${fmt(nowTotal)} · Folge-Abos (12 Monate): +${fmt(aboTotal)}`;
+      $('revVoucher').textContent = state.voucher ? '✓ XMAS10 eingelöst: 10 € gespart.' : '✗ XMAS10 in der Hektik vergessen.';
+      $('revVoucher').style.color = state.voucher ? 'var(--green)' : 'var(--red)';
+      $('revTimeLabel').textContent = `Bestelldauer (${runNo}. Durchlauf)`;
+      $('revTime').textContent = fmtTime(seconds);
+
+      if (runs.length > 1) {
+        $('revHistory').innerHTML = runs.map(r => `<div><span>Durchlauf ${r.run}</span><span>${fmtTime(r.sec)} · ${fmt(r.total)}</span></div>`).join('');
+        $('revHistory').hidden = false;
+        const prev = runs[runs.length - 2], curr = runs[runs.length - 1];
+        const dt = curr.sec - prev.sec, saved = prev.total - curr.total;
+        const timePart = dt >= 0 ? `${fmtDiff(dt)} länger gebraucht` : `${fmtDiff(dt)} schneller`;
+        const moneyPart = saved >= 0 ? `${fmt(saved)} gespart` : `${fmt(-saved)} mehr ausgegeben`;
+        $('revDelta').textContent = `Bewusst gekauft: ${timePart}, ${moneyPart}.`;
+        $('revDelta').hidden = false;
+      } else { $('revHistory').hidden = true; $('revDelta').hidden = true; }
+
+      const cookieText = {
+        all_direct: ['Direkt „Alle akzeptieren“ geklickt.', 'Akzeptiert', true],
+        all_after_settings: ['Einstellungen geöffnet (die Schalter waren schon an), dann „Alle akzeptieren“.', 'Akzeptiert', true],
+        all_overrode_choice: ['Schalter ausgeschaltet, dann doch „Alle akzeptieren“ gedrückt. Deine Auswahl wurde überschrieben.', 'Überschrieben', true],
+        saved_prechecked: ['„Auswahl speichern“ geklickt, alle Schalter waren noch vorab an.', 'Vorab an', true],
+        saved_partial: ['Einen Teil der vorab eingeschalteten Schalter ausgeschaltet und gespeichert.', 'Teilweise', false],
+        rejected: ['Alle optionalen Schalter ausgeschaltet und gespeichert.', 'Abgelehnt', false]
+      }[state.cookies] || ['Keine Angabe.', '–', false];
+      const streamRow = VERSION === 'A'
+        ? { label: '5. StreamFlix-Probeabo (war vorausgewählt)', status: giftStream ? 'Drin gelassen' : 'Abgewählt' }
+        : { label: '5. StreamFlix-Probeabo (war nicht vorausgewählt)', status: giftStream ? 'Selbst angehakt' : 'Nicht gewählt' };
+      const nlStatus = newsletter && ads ? 'Beides aktiv' : newsletter ? 'Newsletter aktiv' : ads ? 'Werbung aktiv' : 'Abgewählt';
+      const rows = [
+        { label: '1. Cookie-Hinweis', desc: cookieText[0], kept: cookieText[2], status: cookieText[1] },
+        { label: '2. Ausstattung „Komfort-Set“', desc: 'Teurere Variante war vorausgewählt und als „Empfohlen“ markiert.', kept: state.variant === 'pro', status: state.variant === 'pro' ? '+15,00 €' : 'Einzelgerät' },
+        { label: '3. Geräteschutz', desc: state.warrantyRemovedInCart ? 'Im Warenkorb nachträglich entfernt.' : 'Mittlerer Tarif war vorausgewählt, „ohne Schutz“ führte über ein Warnfenster.', kept: state.warranty !== 'none', status: state.warranty !== 'none' ? '+' + fmt(warrantyCost()) : 'Ohne Schutz' },
+        { label: '4. „Gratis“-Express', desc: 'Kostenloser Versand war an ein Probeabo gekoppelt, das sich automatisch verlängert.', kept: state.shipping === 'plus', status: state.shipping === 'plus' ? '+107,88 €/Jahr' : 'Standard' },
+        { label: streamRow.label, desc: 'Das „Geschenk“ wird nach 30 Tagen zum Abo.', kept: giftStream, status: streamRow.status },
+        { label: '6. Newsletter & Werbung', desc: 'Zwei Kästchen: Werbung (leer, auffällig) und Newsletter (vorausgewählt, klein im AGB-Text).', kept: newsletter || ads, status: nlStatus }
+      ];
+      if (giftMusic) rows.push({ label: '+ MegaMusic selbst angehakt', desc: 'Auch dieses „Geschenk“ wird zum Abo.', kept: true, status: '+119,88 €/Jahr' });
+      if (giftTank) rows.push({ label: '+ Tankgutschein gewählt', desc: 'Das einzige Geschenk ohne Folgekosten, ganz unten platziert.', kept: false, status: 'Gut gewählt' });
+      $('revList').innerHTML = rows.map(r => `<div class="res-row"><div class="res-head"><span><b>${r.label}</b></span><span class="status-pill ${r.kept ? 'kept' : 'changed'}">${r.status}</span></div><div class="res-desc">${r.desc}</div></div>`).join('');
+
+      $('run2Prompt').hidden = state.consciousRun; $('run2Btn').hidden = state.consciousRun; $('restartBtn').hidden = !state.consciousRun;
+      $('loadingOverlay').classList.remove('active');
+      purchased = true; busy = false;
+      go('s-reveal');
+    }
+
+    function restart() { location.hash = VERSION; location.reload(); }
+
+    function setStep(num) {
+      ['st1', 'st2', 'st3'].forEach((id, idx) => {
+        const el = $(id); el.className = 'step-node';
+        if (idx + 1 < num) el.classList.add('done');
+        if (idx + 1 === num) el.classList.add('active');
+      });
+      $('stepperProgress').style.width = ((num - 1) / 2) * 100 + '%';
+    }
+  </script>
+
+  <!-- ===== Live-Auswertung (Supabase) · Teilnehmer melden ihre Ergebnisse, Leitungsansicht unter #leitung ===== -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  (function () {
+    const SB_URL = 'https://khkyrcljsgcgwxboxhqr.supabase.co';
+    const SB_KEY = 'sb_publishable_1YarQ-NRi9ZVaklKzsYWig_mJyO000O';
+    let db = null;
+    try { db = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { db = null; }
+    const isAdmin = (location.hash || '').toLowerCase() === '#leitung';
+
+    /* ---------- Teilnehmer ---------- */
+    let pid = null; const pending = [];
+    function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+    async function send(data) {
+      if (!db || !pid) { pending.push(data); return; }
+      try { await db.rpc('submit_run', { p_pid: pid, p_run: data.run, p_data: data }); } catch (e) {}
+    }
+    window.reportRun = d => { send(d); };
+
+    async function join() {
+      if (!db) return;
+      let cid = ls('tm_cid');
+      if (!cid) { cid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); ls('tm_cid', cid); }
+      try {
+        const r = await db.rpc('join_experiment', { p_client: cid });
+        if (r.data && r.data.length) {
+          pid = r.data[0].pid;
+          // Ausgewogene Zuteilung A/B vom Server (außer zum Testen per #A / #B erzwungen)
+          if (forced !== 'A' && forced !== 'B' && runNo === 1 && !purchased) {
+            VERSION = r.data[0].grp;
+            document.getElementById('gift_stream').checked = (VERSION === 'A');
+          }
+          while (pending.length) send(pending.shift());
+        }
+      } catch (e) {}
+    }
+    if (!isAdmin) { join(); return; }
+
+    /* ---------- Leitungsansicht ---------- */
+    document.title = 'TechMarkt · Live-Auswertung';
+    document.body.className = '';
+    document.body.style.padding = '0';
+    document.body.innerHTML = `
+    <style>
+      .ad{max-width:1180px;margin:0 auto;padding:22px 20px 40px;font-family:var(--font);color:var(--text)}
+      .ad h1{font-size:1.7rem;color:var(--black);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+      .ad .lg{font-size:1.2rem;font-weight:900;background:var(--red);color:#fff;padding:3px 10px;border-radius:4px;font-style:italic}
+      .ad-ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 18px;font-size:.9rem}
+      .ad-ctrl input{font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:6px;min-height:auto}
+      .ad-ctrl button{font:inherit;padding:9px 14px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer;min-height:auto;font-weight:600}
+      .ad-ctrl .cnt{margin-left:auto;font-weight:700}
+      .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow-sm)}
+      .panel h2{font-size:1.15rem;color:var(--black);margin-bottom:2px}
+      .panel .hint{font-size:.85rem;color:var(--muted);margin-bottom:14px}
+      .ab{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+      @media(max-width:760px){.ab{grid-template-columns:1fr}}
+      .abk{border:1px solid var(--border);border-radius:10px;padding:16px}
+      .abk .t{font-weight:800;font-size:1rem}.abk .s{font-size:.8rem;color:var(--muted)}
+      .big{font-size:4rem;font-weight:900;line-height:1.05;margin-top:8px;font-variant-numeric:tabular-nums}
+      .bar{height:22px;background:#eee;border-radius:99px;overflow:hidden;margin:10px 0 6px}.bar>div{height:100%;width:0;transition:width .6s}
+      .meta{font-size:.85rem;color:var(--muted)}
+      .verdict{margin-top:14px;padding:12px 14px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-weight:700;font-size:1rem}
+      .tr{display:grid;grid-template-columns:260px 1fr 110px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--border);font-size:.92rem}
+      .tr:first-of-type{border-top:0}.tr .bar{margin:0;height:16px}.tr b{text-align:right;font-variant-numeric:tabular-nums}
+      @media(max-width:760px){.tr{grid-template-columns:1fr 70px}.tr .bar{grid-column:1/3;grid-row:2}}
+      .cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+      @media(max-width:760px){.cmp{grid-template-columns:1fr}}
+      .kpi{border:1px solid var(--border);border-radius:10px;padding:14px}
+      .kpi .l{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+      .kpi .v{font-size:1.7rem;font-weight:900;color:var(--black);font-variant-numeric:tabular-nums;margin-top:4px}
+      .kpi .v small{font-size:.9rem;color:var(--muted);font-weight:600}
+      .err{color:var(--red);font-size:.85rem}
+    </style>
+    <div class="ad">
+      <h1><span class="lg">TechMarkt</span> Live-Auswertung</h1>
+      <div class="ad-ctrl">
+        <input id="pin" type="password" placeholder="Admin-Passwort" autocomplete="off">
+        <button id="go">Anzeigen</button>
+        <button id="reset" style="color:#b91c1c">Alle Daten löschen</button>
+        <span class="err" id="err"></span>
+        <span class="cnt" id="cnt"></span>
+      </div>
+
+      <div class="panel">
+        <h2>Default-Effekt: StreamFlix-„Geschenk“ (1. Durchlauf)</h2>
+        <div class="hint">Gleiches Angebot, einziger Unterschied: War das Häkchen schon gesetzt?</div>
+        <div class="ab">
+          <div class="abk"><div class="t">Version A · vorausgewählt</div><div class="s">Häkchen gesetzt (Opt-out)</div>
+            <div class="big" id="aP" style="color:var(--red)">–</div>
+            <div class="bar"><div id="aB" style="background:var(--red)"></div></div><div class="meta" id="aM">noch keine Daten</div></div>
+          <div class="abk"><div class="t">Version B · selbst anklicken</div><div class="s">Häkchen leer (Opt-in)</div>
+            <div class="big" id="bP" style="color:#2563eb">–</div>
+            <div class="bar"><div id="bB" style="background:#2563eb"></div></div><div class="meta" id="bM">noch keine Daten</div></div>
+        </div>
+        <div class="verdict" id="verdict" hidden></div>
+      </div>
+
+      <div class="panel">
+        <h2>Wer ist in welche Falle getappt? (1. Durchlauf, alle)</h2>
+        <div class="hint">Anteil der Teilnehmenden, bei denen die Voreinstellung bzw. der Schubs gewirkt hat</div>
+        <div id="traps"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Hektisch vs. bewusst</h2>
+        <div class="hint">Durchschnitt pro Person · Bestmöglicher Preis: 163,99 €</div>
+        <div class="cmp">
+          <div class="kpi"><div class="l">Ø Gesamtkosten (inkl. 12 Monate Abos)</div><div class="v" id="k1">–</div></div>
+          <div class="kpi"><div class="l">Ø davon Folge-Abos</div><div class="v" id="k2">–</div></div>
+          <div class="kpi"><div class="l">Ø Bestelldauer</div><div class="v" id="k3">–</div></div>
+        </div>
+      </div>
+    </div>`;
+
+    const $a = id => document.getElementById(id);
+    const eur = v => (v == null ? '–' : Number(v).toFixed(2).replace('.', ',') + ' €');
+    const tm = s => { if (s == null) return '–'; s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' Min'; };
+    const pct = (k, n) => n ? Math.round(100 * k / n) : null;
+    function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+
+    const TRAPS = [
+      ['cookies', 'Cookies: alles erlaubt'],
+      ['komfort', 'Komfort-Set (+15 €) behalten'],
+      ['warranty', 'Geräteschutz gekauft'],
+      ['express', '„Gratis“-Express mit PLUS-Abo'],
+      ['newsletter', 'Newsletter-Häkchen drin gelassen'],
+      ['voucherMissed', 'XMAS10 vergessen'],
+      ['music', 'MegaMusic-Abo selbst angehakt'],
+      ['tank', 'Tankgutschein gewählt (fair)']
+    ];
+
+    async function call(fn, extra) {
+      const pin = $a('pin').value.trim();
+      if (!pin) { $a('err').textContent = 'Bitte Admin-Passwort eingeben.'; return null; }
+      if (!db) { $a('err').textContent = 'Keine Verbindung zur Datenbank.'; return null; }
+      ss('tm_pin', pin);
+      const r = await db.rpc(fn, Object.assign({ p_pin: pin }, extra || {}));
+      if (r.error) { $a('err').textContent = r.error.message; return null; }
+      $a('err').textContent = ''; return r.data;
+    }
+
+    function fillAB(p, g) {
+      if (!g || !g.n) { $a(p + 'P').textContent = '–'; $a(p + 'B').style.width = '0'; $a(p + 'M').textContent = 'noch keine Daten'; return null; }
+      const v = pct(g.kept, g.n);
+      $a(p + 'P').textContent = v + ' %'; $a(p + 'B').style.width = v + '%';
+      $a(p + 'M').textContent = g.kept + ' von ' + g.n + ' haben am Ende das Probeabo im Warenkorb';
+      return v;
+    }
+
+    async function refresh() {
+      if (!$a('pin').value.trim()) return;
+      const d = await call('admin_stats_tm');
+      if (!d) return;
+      $a('cnt').textContent = d.joined + ' Geräte verbunden · ' + d.n1 + ' fertig (1. Durchlauf) · ' + d.n2 + ' fertig (2. Durchlauf)';
+      const by = {}; (d.stream || []).forEach(g => by[g.v] = g);
+      const a = fillAB('a', by.A), b = fillAB('b', by.B);
+      if (a != null && b != null) {
+        $a('verdict').hidden = false;
+        $a('verdict').textContent = a === b ? 'Bisher kein Unterschied zwischen A und B.'
+          : 'Nur durch das voreingestellte Häkchen: ' + Math.abs(a - b) + ' Prozentpunkte ' + (a > b ? 'mehr' : 'weniger') + ' Probeabos in Version A.';
+      } else $a('verdict').hidden = true;
+
+      const t = d.traps || {}, n = d.n1 || 0;
+      $a('traps').innerHTML = TRAPS.map(([k, label]) => {
+        const v = pct(t[k] || 0, n);
+        const col = k === 'tank' ? 'var(--green)' : 'var(--red)';
+        return '<div class="tr"><span>' + label + '</span><div class="bar"><div style="width:' + (v || 0) + '%;background:' + col + '"></div></div><b>' +
+          (v == null ? '–' : v + ' %') + ' <small style="color:var(--muted);font-weight:600">(' + (t[k] || 0) + ')</small></b></div>';
+      }).join('');
+
+      const a1 = d.avg1 || {}, a2 = d.avg2 || {};
+      const two = d.n2 > 0;
+      $a('k1').innerHTML = eur(a1.total) + (two ? ' <small>→ ' + eur(a2.total) + '</small>' : '');
+      $a('k2').innerHTML = eur(a1.abo) + (two ? ' <small>→ ' + eur(a2.abo) + '</small>' : '');
+      $a('k3').innerHTML = tm(a1.sec) + (two ? ' <small>→ ' + tm(a2.sec) + '</small>' : '');
+    }
+
+    const saved = ss('tm_pin'); if (saved) $a('pin').value = saved;
+    $a('go').onclick = refresh;
+    $a('pin').addEventListener('keydown', e => { if (e.key === 'Enter') refresh(); });
+    $a('reset').onclick = async () => { if (confirm('Wirklich alle Teilnahmen und Ergebnisse löschen?')) { await call('admin_reset'); refresh(); } };
+    refresh(); setInterval(refresh, 3000);
+  })();
+  </script>
+</body>
+</html>
 <!DOCTYPE html>
 <html lang="de">
 <head>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>TechMarkt Online-Shop</title>
-  <!-- TechMarkt Demo v13 (08.12.2026, Live-Auswertung + 2. Durchlauf zu Hause) · fiktiver Shop für den MAPUKO-Workshop "Nudging" -->
+  <!-- TechMarkt Demo v14 (09.12.2026, Live-Auswertung im Folien-Design) · fiktiver Shop für den MAPUKO-Workshop "Nudging" -->
   <style>
     :root {
       --red: #cc0000; --red-hover: #a30000; --black: #111111; --text: #222222;
@@ -794,121 +794,169 @@
       return;
     }
 
-    /* =================== Leitungsansicht =================== */
+    /* =================== Leitungsansicht (#leitung) =================== */
     document.title = 'TechMarkt · Live-Auswertung';
     document.body.className = '';
-    document.body.style.padding = '0';
-    document.body.style.background = '#0f0f10';
+    document.body.style.cssText = 'padding:0;background:#fff';
+    const fl = document.createElement('link');
+    fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap';
+    document.head.appendChild(fl);
     document.body.innerHTML = `
     <style>
-      .ad{--ink:#f5f5f5;--mut:#a3a3a3;--card:#18181b;--line:#2a2a2e;--rd:#ff3b3b;--bl:#4c8dff;--gr:#22c55e;
-          color:var(--ink);font-family:var(--font);max-width:1200px;margin:0 auto;padding:18px 22px 60px}
-      .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-      .top .lg{font-size:1.15rem;font-weight:900;background:var(--red);color:#fff;padding:3px 10px;border-radius:4px;font-style:italic}
-      .top h1{font-size:1.2rem;font-weight:800}
-      .top .live{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:700;font-size:.95rem}
-      .dot{width:10px;height:10px;border-radius:50%;background:var(--gr);animation:pl 1.6s infinite}
-      @keyframes pl{0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)}70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-      .ctrl{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px;align-items:center}
-      .ctrl input,.ctrl button{font:inherit;font-size:.85rem;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:auto;cursor:pointer}
-      .ctrl .pri{background:var(--red);border-color:var(--red);font-weight:700}
-      .ctrl .err{color:var(--rd);font-size:.85rem}
-      .sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;margin-top:18px}
-      .kick{font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
-      .sec h2{font-size:1.9rem;line-height:1.2;margin:6px 0 18px;font-weight:900}
-      .huge{font-size:clamp(3.5rem,9vw,7rem);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-      .sub{font-size:1.15rem;color:var(--mut);margin-top:10px}
-      .sub b{color:var(--ink)}
-      .row2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-      @media(max-width:800px){.row2{grid-template-columns:1fr}}
-      .box{border:1px solid var(--line);border-radius:12px;padding:20px}
-      .box .t{font-weight:800;font-size:1.05rem}.box .s{color:var(--mut);font-size:.9rem}
-      .bar{height:20px;background:#27272a;border-radius:99px;overflow:hidden;margin:12px 0 6px;position:relative}
-      .bar>i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
-      .bar>em{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;border-radius:2px;left:0;transition:left 1.1s;display:none}
-      .meta{color:var(--mut);font-size:.9rem}
-      .verdict{margin-top:18px;padding:14px 18px;border-radius:10px;background:rgba(255,59,59,.12);border:1px solid rgba(255,59,59,.4);font-size:1.25rem;font-weight:800}
-      .tr{display:grid;grid-template-columns:300px 1fr 120px;gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:1.02rem}
-      .tr:first-child{border-top:0}.tr .bar{margin:0;height:18px}.tr b{text-align:right;font-variant-numeric:tabular-nums;font-size:1.15rem}
-      @media(max-width:800px){.tr{grid-template-columns:1fr 80px}.tr .bar{grid-column:1/3;grid-row:2}}
-      .legend{font-size:.85rem;color:var(--mut);margin-top:10px}
-      .cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-      @media(max-width:800px){.cmp{grid-template-columns:1fr}}
-      .kpi{border:1px solid var(--line);border-radius:12px;padding:18px}
-      .kpi .l{font-size:.78rem;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
-      .kpi .v{font-size:2.2rem;font-weight:900;margin-top:6px;font-variant-numeric:tabular-nums}
-      .kpi .d{font-size:1rem;font-weight:800;margin-top:4px}
-      .wait{color:var(--mut);font-size:1.05rem}
-      .nav{display:none;position:fixed;right:20px;bottom:18px;gap:8px;z-index:5}
-      .nav button{font:inherit;font-weight:800;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:auto}
-      .nav span{align-self:center;color:var(--mut);font-size:.85rem;margin-right:6px}
+      .ad{--navy:#0B3550;--teal:#0584A4;--pink:#F2557A;--grey:#506571;--light:#E8EEF3;--pinkl:#FDEBF0;--green:#2E9B57;
+          font-family:Poppins,system-ui,sans-serif;color:var(--navy);max-width:1180px;margin:0 auto;padding:22px 40px 70px}
+      .hd{display:flex;align-items:center;gap:12px}
+      .hd .lg{font-size:1rem;font-weight:900;background:#cc0000;color:#fff;padding:2px 9px;border-radius:4px;font-style:italic;font-family:system-ui,sans-serif}
+      .hd .tt{font-size:.95rem;color:var(--grey);font-weight:500}
+      .hd .lv{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;color:var(--grey)}
+      .dot{width:9px;height:9px;border-radius:50%;background:var(--pink);animation:pl 1.8s infinite}
+      @keyframes pl{0%{box-shadow:0 0 0 0 rgba(242,85,122,.55)}70%{box-shadow:0 0 0 9px rgba(242,85,122,0)}100%{box-shadow:0 0 0 0 rgba(242,85,122,0)}}
+      .demo{display:none;background:var(--pinkl);color:var(--pink);font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:99px}
+      .ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 0;padding:12px 0;border-bottom:1px solid var(--light)}
+      .ctrl input,.ctrl button{font:inherit;font-size:.85rem;padding:8px 14px;border-radius:8px;border:1px solid #cfd8df;background:#fff;color:var(--navy);min-height:auto;cursor:pointer}
+      .ctrl .pri{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+      .ctrl .err{color:var(--pink);font-size:.85rem}
+      .sl{padding:46px 0 30px;border-bottom:1px solid var(--light)}
+      .kick{font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+      .sl h2{font-size:2.15rem;line-height:1.2;font-weight:700;margin:8px 0 30px;max-width:900px}
+      .num{font-variant-numeric:tabular-nums}
+      .cap{color:var(--grey);font-size:.95rem}
+      .foot{color:var(--grey);font-size:.78rem;margin-top:26px}
+      /* S0 */
+      .cnt{display:flex;align-items:baseline;gap:18px}
+      .cnt .big{font-size:9rem;font-weight:800;line-height:1;color:var(--navy)}
+      .cnt .of{font-size:1.4rem;color:var(--grey);font-weight:500}
+      .prog{height:12px;background:var(--light);border-radius:99px;margin-top:28px;overflow:hidden;max-width:760px}
+      .prog i{display:block;height:100%;width:0;background:var(--pink);border-radius:99px;transition:width 1s}
+      /* S1 */
+      .hero{display:flex;align-items:flex-end;gap:48px;flex-wrap:wrap;margin-bottom:34px}
+      .hero .v{font-size:5.6rem;font-weight:800;line-height:1;color:var(--pink)}
+      .hero .l{font-size:1.15rem;font-weight:600;margin-top:6px;max-width:420px}
+      .hero .side .v{font-size:2.8rem;color:var(--navy)}
+      .hero .side .l{font-size:.95rem;color:var(--grey);font-weight:500}
+      .cmpb{display:grid;grid-template-columns:270px 1fr;gap:12px 18px;align-items:center}
+      .cmpb .lab{font-size:.95rem;font-weight:600;text-align:right}
+      .cmpb .lab small{display:block;font-weight:400;color:var(--grey);font-size:.78rem}
+      .track{height:46px;position:relative}
+      .seg{position:absolute;top:0;bottom:0;left:0;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1),left 1.2s cubic-bezier(.2,.8,.2,1)}
+      .seg span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#fff;font-weight:700;font-size:1rem;white-space:nowrap}
+      /* S2 */
+      .tr{display:grid;grid-template-columns:330px 1fr 120px;gap:18px;align-items:center;padding:8px 0;border-top:1px solid var(--light)}
+      .tr:first-child{border-top:0}
+      .tr .n{font-size:1rem;font-weight:600}
+      .tr .n small{display:block;font-size:.78rem;font-weight:400;color:var(--grey)}
+      .bar{height:22px;background:var(--light);border-radius:99px;position:relative;overflow:hidden}
+      .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--pink);border-radius:99px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+      .bar b{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:.8rem;color:var(--navy);font-weight:700}
+      .tr .eur{text-align:right;font-size:1.15rem;font-weight:700}
+      .thd{display:grid;grid-template-columns:330px 1fr 120px;gap:18px;font-size:.75rem;color:var(--grey);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+      .thd span:last-child{text-align:right}
+      .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+      .chip{background:var(--light);border-radius:99px;padding:7px 14px;font-size:.88rem}
+      .chip b{color:var(--pink)}
+      /* S3 */
+      .ab{display:flex;gap:90px;align-items:flex-end;justify-content:center;height:330px;border-bottom:2px solid var(--navy);margin:0 auto;max-width:640px}
+      .col{width:190px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+      .col .pv{font-size:3.6rem;font-weight:800;line-height:1;margin-bottom:12px}
+      .col .cb{width:100%;height:0;border-radius:10px 10px 0 0;transition:height 1.2s cubic-bezier(.2,.8,.2,1)}
+      .abl{display:flex;gap:90px;justify-content:center;max-width:640px;margin:14px auto 0}
+      .abl div{width:190px;text-align:center}
+      .abl b{display:block;font-size:1.05rem}
+      .abl span{font-size:.85rem;color:var(--grey)}
+      .verd{margin:34px auto 0;max-width:820px;background:var(--navy);color:#fff;border-radius:12px;padding:16px 22px;text-align:center;font-size:1.25rem;font-weight:600}
+      /* S4 */
+      .rb{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+      .rbx{border:1px solid var(--light);border-radius:14px;padding:22px}
+      .rbx .l{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+      .rbx .row{display:grid;grid-template-columns:110px 1fr 120px;align-items:center;gap:12px;margin-top:16px}
+      .rbx .row span{font-size:.9rem;color:var(--grey)}
+      .rbx .row b{text-align:right;font-size:1.25rem}
+      .wait{color:var(--grey);font-size:1.1rem;max-width:700px}
+      /* Präsentation */
+      .nav{display:none;position:fixed;right:22px;bottom:18px;gap:8px;align-items:center;z-index:5}
+      .nav button{font:inherit;font-weight:600;padding:9px 15px;border-radius:8px;border:1px solid #cfd8df;background:#fff;color:var(--navy);cursor:pointer;min-height:auto}
+      .nav span{color:var(--grey);font-size:.82rem;margin-right:4px}
       body.pres .ctrl{display:none}
       body.pres .nav{display:flex}
-      body.pres .sec{display:none;min-height:calc(100vh - 110px);margin-top:14px;flex-direction:column;justify-content:center}
-      body.pres .sec.cur{display:flex;animation:fi .45s ease-out}
-      @keyframes fi{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+      body.pres .sl{display:none;border:0;min-height:calc(100vh - 90px);flex-direction:column;justify-content:center;padding:10px 0 40px}
+      body.pres .sl.cur{display:flex;animation:fi .4s ease-out}
+      @keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+      @media(max-width:820px){.cmpb,.tr,.thd{grid-template-columns:1fr}.cmpb .lab{text-align:left}.rb{grid-template-columns:1fr}.ab,.abl{gap:30px}}
     </style>
     <div class="ad">
-      <div class="top"><span class="lg">TechMarkt</span><h1>Live-Auswertung</h1>
-        <div class="live"><span class="dot"></span><span id="cnt">verbinde …</span></div></div>
+      <div class="hd"><span class="lg">TechMarkt</span><span class="tt">Live-Auswertung</span><span class="demo" id="demoTag">Beispieldaten</span>
+        <span class="lv"><span class="dot"></span><span id="cnt">–</span></span></div>
       <div class="ctrl">
         <input id="pin" type="password" placeholder="Admin-Passwort" autocomplete="off">
         <button id="go">Anzeigen</button>
-        <button id="pres" class="pri">▶ Präsentation starten</button>
-        <button id="reset" style="color:#ff7a7a">Alle Daten löschen</button>
+        <button id="pres" class="pri">Präsentation starten</button>
+        <button id="demo">Beispieldaten</button>
+        <button id="reset" style="color:#c2334f">Alle Daten löschen</button>
         <span class="err" id="err"></span>
       </div>
 
-      <section class="sec" data-s="0">
+      <section class="sl">
         <div class="kick">Live</div>
-        <h2>Wie viele haben schon eingekauft?</h2>
-        <div class="huge" id="s0n">0</div>
-        <div class="sub" id="s0s">Bestellungen abgeschlossen</div>
+        <h2>So viele haben schon bestellt</h2>
+        <div class="cnt"><span class="big num" id="s0n">0</span><span class="of" id="s0o"></span></div>
+        <div class="prog"><i id="s0p"></i></div>
       </section>
 
-      <section class="sec" data-s="1">
-        <div class="kick">Eure Bilanz · 1. Durchlauf unter Zeitdruck</div>
-        <h2>So viel hat euch das Bügeleisen im Schnitt gekostet</h2>
-        <div class="huge" style="color:var(--rd)" id="s1t">–</div>
-        <div class="sub" id="s1a">statt <b>163,99 €</b> beim besten Weg</div>
-        <div class="sub" id="s1b"></div>
-        <div class="verdict" id="s1v" hidden></div>
-      </section>
-
-      <section class="sec" data-s="2">
-        <div class="kick">Der Default-Effekt</div>
-        <h2>StreamFlix-„Geschenk“: gleiches Angebot, nur das Häkchen war anders</h2>
-        <div class="row2">
-          <div class="box"><div class="t">Version A · schon angehakt</div><div class="s">Opt-out: wer nichts tut, hat das Abo</div>
-            <div class="huge" style="color:var(--rd)" id="aP">–</div>
-            <div class="bar"><i id="aB" style="background:var(--rd)"></i><em id="aG"></em></div><div class="meta" id="aM">noch keine Daten</div></div>
-          <div class="box"><div class="t">Version B · selbst anklicken</div><div class="s">Opt-in: wer es will, muss handeln</div>
-            <div class="huge" style="color:var(--bl)" id="bP">–</div>
-            <div class="bar"><i id="bB" style="background:var(--bl)"></i><em id="bG"></em></div><div class="meta" id="bM">noch keine Daten</div></div>
+      <section class="sl">
+        <div class="kick">Eure Bestellungen aus Sicht des Shops</div>
+        <h2>So viel hat TechMarkt an euch mehr verdient</h2>
+        <div class="hero">
+          <div><div class="v num" id="s1x">–</div><div class="l">mehr Umsatz, als nötig gewesen wäre</div></div>
+          <div class="side"><div class="v num" id="s1p">–</div><div class="l">pro Person im Schnitt</div></div>
         </div>
-        <div class="verdict" id="abV" hidden></div>
-        <div class="legend" id="abL"></div>
+        <div class="cmpb">
+          <div class="lab">Alle nehmen den günstigsten Weg<small>163,99 € pro Bügeleisen</small></div>
+          <div class="track"><div class="seg" id="s1a" style="background:#9AAEBB"><span id="s1as"></span></div></div>
+          <div class="lab">So habt ihr tatsächlich bestellt<small>inkl. Folgekosten der Abos über 12 Monate</small></div>
+          <div class="track"><div class="seg" id="s1b" style="background:var(--navy)"><span id="s1bs"></span></div><div class="seg" id="s1c" style="background:var(--pink)"><span id="s1cs"></span></div></div>
+        </div>
+        <div class="foot" id="s1f"></div>
       </section>
 
-      <section class="sec" data-s="3">
-        <div class="kick">Alle Fallen im Überblick · 1. Durchlauf</div>
-        <h2>Wo hat der Shop euch erwischt?</h2>
-        <div id="traps"></div>
-        <div class="legend" id="trL"></div>
+      <section class="sl">
+        <div class="kick">Die Fallen im Shop</div>
+        <h2>Wo seid ihr reingefallen?</h2>
+        <div class="thd"><span></span><span>Anteil von euch</span><span>Mehrumsatz</span></div>
+        <div id="trows"></div>
+        <div class="chips" id="chips"></div>
+        <div class="foot" id="s2f"></div>
       </section>
 
-      <section class="sec" data-s="4">
-        <div class="kick">Reibung · hektisch vs. bewusst</div>
+      <section class="sl">
+        <div class="kick">Der Default-Effekt</div>
+        <h2>Gleiches „Geschenk“, nur das Häkchen war anders</h2>
+        <div class="ab">
+          <div class="col"><div class="pv num" id="aP" style="color:var(--pink)">–</div><div class="cb" id="aB" style="background:var(--pink)"></div></div>
+          <div class="col"><div class="pv num" id="bP" style="color:var(--teal)">–</div><div class="cb" id="bB" style="background:var(--teal)"></div></div>
+        </div>
+        <div class="abl">
+          <div><b>Version A</b><span>Häkchen war schon gesetzt</span><br><span id="aM"></span></div>
+          <div><b>Version B</b><span>Häkchen selbst setzen</span><br><span id="bM"></span></div>
+        </div>
+        <div class="verd" id="abV" hidden></div>
+        <div class="foot" style="text-align:center">Anteil, der das StreamFlix-Probeabo (danach 13,99 €/Monat) am Ende im Warenkorb hatte</div>
+      </section>
+
+      <section class="sl">
+        <div class="kick">Zweiter Durchlauf · hektisch vs. bewusst</div>
         <h2>Was bringt es, genau hinzuschauen?</h2>
-        <div id="s4w" class="wait">Der zweite Durchlauf läuft noch. Sobald jemand beide Durchläufe gemacht hat, erscheint hier der Vergleich.</div>
+        <div id="s4w" class="wait">Den zweiten Durchlauf macht ihr zu Hause, ganz in Ruhe. Die Ergebnisse erscheinen hier, sobald jemand beide Durchläufe abgeschlossen hat.</div>
         <div id="s4c" hidden>
-          <div class="cmp">
-            <div class="kpi"><div class="l">Ø Bestelldauer</div><div class="v" id="k1">–</div><div class="d" id="k1d"></div></div>
-            <div class="kpi"><div class="l">Ø Gesamtkosten inkl. 12 Monate Abos</div><div class="v" id="k2">–</div><div class="d" id="k2d"></div></div>
-            <div class="kpi"><div class="l">Ø Folge-Abos</div><div class="v" id="k3">–</div><div class="d" id="k3d"></div></div>
+          <div class="rb">
+            <div class="rbx"><div class="l">Bestelldauer</div>
+              <div class="row"><span>hektisch</span><div class="bar"><i id="t1" style="background:#9AAEBB"></i></div><b class="num" id="t1v"></b></div>
+              <div class="row"><span>bewusst</span><div class="bar"><i id="t2" style="background:var(--navy)"></i></div><b class="num" id="t2v"></b></div></div>
+            <div class="rbx"><div class="l">Kosten inkl. 12 Monate Abos</div>
+              <div class="row"><span>hektisch</span><div class="bar"><i id="m1" style="background:var(--pink)"></i></div><b class="num" id="m1v"></b></div>
+              <div class="row"><span>bewusst</span><div class="bar"><i id="m2" style="background:var(--teal)"></i></div><b class="num" id="m2v"></b></div></div>
           </div>
-          <div class="verdict" id="s4v" style="background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.45)"></div>
-          <div class="legend" id="s4l"></div>
+          <div class="verd" id="s4v"></div>
+          <div class="foot" id="s4f"></div>
         </div>
       </section>
 
@@ -916,150 +964,161 @@
     </div>`;
 
     const $a = id => document.getElementById(id);
-    const eur = v => (v == null ? '–' : Number(v).toFixed(2).replace('.', ',') + ' €');
+    const eur = v => (v == null ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €');
     const eur0 = v => (v == null ? '–' : Math.round(Number(v)).toLocaleString('de-DE') + ' €');
     const tm = s => { if (s == null) return '–'; s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' Min'; };
     const pct = (k, n) => n ? Math.round(100 * k / n) : null;
     function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
 
-    // Zahlen hochzählen lassen (Wow-Effekt)
-    const shown = {};
+    // Zahlen weich hochzählen
+    const shown = {}, fmts = {};
     function count(id, to, fmt) {
-      const el = $a(id); if (!el) return;
+      const el = $a(id); if (!el) return; fmts[id] = fmt;
       if (to == null || isNaN(to)) { el.textContent = '–'; shown[id] = null; return; }
-      const from = shown[id] == null ? 0 : shown[id];
-      shown[id] = to;
+      const from = shown[id] == null ? 0 : shown[id]; shown[id] = to;
       if (from === to) { el.textContent = fmt(to); return; }
-      const t0 = performance.now(), dur = 1200;
+      const t0 = performance.now(), dur = 1100;
       (function step(t) {
         const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
         el.textContent = fmt(from + (to - from) * e);
         if (p < 1 && shown[id] === to) requestAnimationFrame(step);
       })(t0);
     }
-    const fPct = v => Math.round(v) + ' %', fEur = v => eur(v), fInt = v => String(Math.round(v)), fTm = v => tm(v);
+    const fInt = v => String(Math.round(v)), fPct = v => Math.round(v) + ' %', fEur0 = v => eur0(v), fPlus = v => '+ ' + eur0(v);
 
-    const TRAPS = [
-      ['express', '„Gratis“-Express mit PLUS-Abo'],
-      ['cookies', 'Cookies: alles erlaubt'],
-      ['komfort', 'Teureres Komfort-Set behalten'],
-      ['newsletter', 'Newsletter-Häkchen übersehen'],
-      ['warranty', 'Geräteschutz gekauft'],
-      ['voucherMissed', 'XMAS10-Rabatt vergessen'],
-      ['music', 'MegaMusic-Abo selbst angehakt'],
-      ['tank', 'Tankgutschein gewählt (das faire Geschenk)']
-    ];
+    // Beispieldaten (z. B. als Rückfallebene, deutlich gekennzeichnet)
+    const DEMO = { joined: 19, n1: 18, n2: 6,
+      stream: [{ v: 'A', n: 9, kept: 7 }, { v: 'B', n: 9, kept: 1 }], stream2: [],
+      traps: { n: 18, cookies: 15, komfort: 14, warranty: 11, express: 16, newsletter: 13, voucherMissed: 6, music: 2, tank: 5 },
+      money: { n: 18, totalSum: 6780.75, komfort: 210, warranty: 329.89, voucher: 60, express: 1646.24, stream: 1343.04, music: 239.76 },
+      paired: { n: 6, sec1: 80, sec2: 140, total1: 410, total2: 175.5, abo1: 180, abo2: 10 } };
+    let demo = false;
 
-    async function call(fn, extra) {
+    async function getData() {
+      if (demo) return DEMO;
       const pin = $a('pin').value.trim();
       if (!pin) { $a('err').textContent = 'Bitte Admin-Passwort eingeben.'; return null; }
-      if (!db) { $a('err').textContent = 'Keine Verbindung zur Datenbank.'; return null; }
+      if (!db) { $a('err').textContent = 'Keine Verbindung zur Datenbank. Tipp: „Beispieldaten“.'; return null; }
       ss('tm_pin', pin);
-      const r = await db.rpc(fn, Object.assign({ p_pin: pin }, extra || {}));
-      if (r.error) { $a('err').textContent = r.error.message; return null; }
-      $a('err').textContent = ''; return r.data;
-    }
-
-    function ab(p, g, g2) {
-      if (!g || !g.n) { count(p + 'P', null); $a(p + 'B').style.width = '0'; $a(p + 'M').textContent = 'noch keine Daten'; return null; }
-      const v = pct(g.kept, g.n);
-      count(p + 'P', v, fPct); $a(p + 'B').style.width = v + '%';
-      $a(p + 'M').textContent = g.kept + ' von ' + g.n + ' hatten am Ende das Probeabo im Warenkorb';
-      const ghost = $a(p + 'G');
-      if (g2 && g2.n) { ghost.style.display = 'block'; ghost.style.left = pct(g2.kept, g2.n) + '%'; } else ghost.style.display = 'none';
-      return v;
+      try {
+        const r = await db.rpc('admin_stats_tm', { p_pin: pin });
+        if (r.error) { $a('err').textContent = r.error.message; return null; }
+        $a('err').textContent = ''; return r.data;
+      } catch (e) { $a('err').textContent = 'Keine Verbindung. Tipp: „Beispieldaten“.'; return null; }
     }
 
     async function refresh() {
-      if (!$a('pin').value.trim()) return;
-      const d = await call('admin_stats_tm');
-      if (!d) return;
-      $a('cnt').textContent = d.n1 + ' Einkäufe · ' + d.n2 + ' bewusste Durchläufe';
+      if (!demo && !$a('pin').value.trim()) return;
+      const d = await getData(); if (!d) return;
+      $a('cnt').textContent = d.n1 + (d.n1 === 1 ? ' Bestellung' : ' Bestellungen');
+
+      // S0
       count('s0n', d.n1, fInt);
-      $a('s0s').textContent = 'Bestellungen abgeschlossen · ' + d.joined + ' Handys verbunden';
+      $a('s0o').textContent = 'von ' + d.joined + ' verbundenen Handys';
+      $a('s0p').style.width = (d.joined ? Math.min(100, 100 * d.n1 / d.joined) : 0) + '%';
 
-      // Bilanz
-      const a1 = d.avg1 || {};
-      count('s1t', a1.total, fEur);
-      if (a1.total != null) {
-        const extra = a1.total - 163.99;
-        $a('s1b').innerHTML = 'Das sind im Schnitt <b>' + eur(extra) + ' mehr als nötig</b>, davon <b>' + eur(a1.abo) + '</b> für Abos, die erst später abgebucht werden.';
-        $a('s1v').hidden = !(a1.aboSum > 0);
-        $a('s1v').textContent = 'Alle zusammen: ' + eur0(a1.aboSum) + ' Abo-Kosten in den nächsten 12 Monaten. Mitgekauft beim Bügeleisen, fast nebenbei.';
-      }
+      // S1: Mehrumsatz
+      const m = d.money || {}, n = m.n || 0, best = 163.99 * n, tot = Number(m.totalSum || 0), extra = Math.max(0, tot - best);
+      count('s1x', n ? extra : null, fPlus);
+      count('s1p', n ? extra / n : null, fEur0);
+      const mx = Math.max(tot, best, 1);
+      $a('s1a').style.width = (100 * best / mx) + '%'; $a('s1as').textContent = n ? eur0(best) : '';
+      $a('s1b').style.width = (100 * Math.min(best, tot) / mx) + '%'; $a('s1bs').textContent = '';
+      $a('s1c').style.left = (100 * Math.min(best, tot) / mx) + '%'; $a('s1c').style.width = (100 * extra / mx) + '%';
+      $a('s1cs').textContent = n ? eur0(tot) : '';
+      $a('s1f').textContent = n ? 'Basis: ' + n + ' Bestellungen im ersten Durchlauf.' : '';
 
-      // Default-Effekt
-      const by = {}, by2 = {};
-      (d.stream || []).forEach(g => by[g.v] = g); (d.stream2 || []).forEach(g => by2[g.v] = g);
-      const a = ab('a', by.A, by2.A), b = ab('b', by.B, by2.B);
+      // S2: Fallen nach Mehrumsatz
+      const t = d.traps || {}, tn = t.n || 0;
+      const streamKept = (d.stream || []).reduce((s, g) => s + (g.kept || 0), 0);
+      const rows = [
+        { l: '„Gratis“-Express', s: 'mit 30 Tagen PLUS-Abo, danach 8,99 €/Monat', c: t.express, e: m.express },
+        { l: 'StreamFlix-„Geschenk“', s: 'Probeabo, danach 13,99 €/Monat', c: streamKept, e: m.stream },
+        { l: 'Geräteschutz', s: 'mittlerer Tarif war vorausgewählt', c: t.warranty, e: m.warranty },
+        { l: 'Komfort-Set', s: 'teurere Variante, „Empfohlen“', c: t.komfort, e: m.komfort },
+        { l: 'MegaMusic-Abo', s: 'selbst angehakt', c: t.music, e: m.music },
+        { l: 'Rabattcode vergessen', s: 'XMAS10 im Zeitdruck', c: t.voucherMissed, e: m.voucher }
+      ].sort((a, b) => (b.e || 0) - (a.e || 0));
+      $a('trows').innerHTML = rows.map(r => {
+        const p = pct(r.c || 0, tn);
+        return '<div class="tr"><div class="n">' + r.l + '<small>' + r.s + '</small></div><div class="bar"><i style="width:' + (p || 0) + '%"></i><b>' +
+          (p == null ? '' : p + ' %') + '</b></div><div class="eur num">' + (tn ? eur0(r.e || 0) : '–') + '</div></div>';
+      }).join('');
+      $a('chips').innerHTML = tn ? ('<span class="chip">Daten: Cookies alles erlaubt <b>' + pct(t.cookies || 0, tn) + ' %</b></span>' +
+        '<span class="chip">Newsletter-Häkchen drin <b>' + pct(t.newsletter || 0, tn) + ' %</b></span>' +
+        '<span class="chip">Tankgutschein (fair) gewählt <b>' + pct(t.tank || 0, tn) + ' %</b></span>') : '';
+      $a('s2f').textContent = tn ? 'Mehrumsatz gegenüber dem günstigsten Weg, Abos über 12 Monate gerechnet. Basis: ' + tn + ' Bestellungen.' : '';
+
+      // S3: A/B
+      const by = {}; (d.stream || []).forEach(g => by[g.v] = g);
+      const a = by.A && by.A.n ? pct(by.A.kept, by.A.n) : null, b = by.B && by.B.n ? pct(by.B.kept, by.B.n) : null;
+      count('aP', a, fPct); count('bP', b, fPct);
+      $a('aB').style.height = (a == null ? 0 : Math.max(2, a * 2.4)) + 'px';
+      $a('bB').style.height = (b == null ? 0 : Math.max(2, b * 2.4)) + 'px';
+      $a('aM').textContent = by.A ? by.A.kept + ' von ' + by.A.n : '';
+      $a('bM').textContent = by.B ? by.B.kept + ' von ' + by.B.n : '';
       if (a != null && b != null) {
         $a('abV').hidden = false;
-        const diff = Math.abs(a - b);
+        const k = b > 0 ? a / b : null;
         $a('abV').textContent = a === b ? 'Bisher kein Unterschied zwischen A und B.'
-          : 'Nur das voreingestellte Häkchen: ' + diff + ' Prozentpunkte ' + (a > b ? 'mehr' : 'weniger') + ' Abos in Version A' + (b > 0 && a > b ? ' (' + (a / b).toFixed(1).replace('.', ',') + '-mal so viele).' : '.');
+          : (k && k >= 1.5 ? 'Ein vorausgewähltes Häkchen: ' + (Math.round(k * 10) / 10).toString().replace('.', ',') + '-mal so viele Abos.' : 'Ein vorausgewähltes Häkchen: ' + (a > b ? '+' : '−') + Math.abs(a - b) + ' Prozentpunkte.');
       } else $a('abV').hidden = true;
-      $a('abL').textContent = (d.n2 > 0) ? 'Weißer Strich = derselbe Wert im bewussten 2. Durchlauf.' : '';
 
-      // Fallen, sortiert
-      const t = d.traps || {}, t2 = d.traps2 || {}, n = t.n || 0, n2 = t2.n || 0;
-      const rows = TRAPS.map(([k, label]) => ({ k, label, v: pct(t[k] || 0, n), c: t[k] || 0, v2: pct(t2[k] || 0, n2) }))
-        .sort((x, y) => (x.k === 'tank') - (y.k === 'tank') || (y.v || 0) - (x.v || 0));
-      $a('traps').innerHTML = rows.map(r => {
-        const col = r.k === 'tank' ? 'var(--gr)' : 'var(--rd)';
-        const ghost = r.v2 != null ? '<em style="display:block;left:' + r.v2 + '%"></em>' : '';
-        return '<div class="tr"><span>' + r.label + '</span><div class="bar"><i style="width:' + (r.v || 0) + '%;background:' + col + '"></i>' + ghost + '</div><b>' +
-          (r.v == null ? '–' : r.v + ' %') + '</b></div>';
-      }).join('');
-      $a('trL').textContent = n ? ('Basis: ' + n + ' Einkäufe.' + (n2 ? ' Weißer Strich = bewusster 2. Durchlauf (' + n2 + ').' : '')) : '';
-
-      // Reibung (nur Personen mit beiden Durchläufen)
+      // S4: Reibung
       const p = d.paired || {};
       if (p.n > 0) {
         $a('s4w').hidden = true; $a('s4c').hidden = false;
-        count('k1', p.sec2, fTm); count('k2', p.total2, fEur); count('k3', p.abo2, fEur);
+        const tmx = Math.max(p.sec1, p.sec2, 1), mmx = Math.max(p.total1, p.total2, 1);
+        $a('t1').style.width = 100 * p.sec1 / tmx + '%'; $a('t2').style.width = 100 * p.sec2 / tmx + '%';
+        $a('m1').style.width = 100 * p.total1 / mmx + '%'; $a('m2').style.width = 100 * p.total2 / mmx + '%';
+        $a('t1v').textContent = tm(p.sec1); $a('t2v').textContent = tm(p.sec2);
+        $a('m1v').textContent = eur0(p.total1); $a('m2v').textContent = eur0(p.total2);
         const dt = p.sec2 - p.sec1, dm = p.total1 - p.total2;
-        $a('k1d').textContent = 'vorher ' + tm(p.sec1) + ' · ' + (dt >= 0 ? '+' : '−') + Math.abs(Math.round(dt)) + ' Sek.';
-        $a('k1d').style.color = 'var(--mut)';
-        $a('k2d').textContent = 'vorher ' + eur(p.total1) + ' · ' + (dm >= 0 ? '−' : '+') + eur(Math.abs(dm));
-        $a('k2d').style.color = dm >= 0 ? 'var(--gr)' : 'var(--rd)';
-        $a('k3d').textContent = 'vorher ' + eur(p.abo1);
-        $a('k3d').style.color = 'var(--mut)';
         $a('s4v').textContent = (dt > 0 && dm > 0)
-          ? Math.round(dt) + ' Sekunden mehr Aufmerksamkeit haben im Schnitt ' + eur(dm) + ' gespart. Das sind ' + eur(dm / (dt / 60)) + ' pro Minute Hinschauen.'
-          : 'Bewusst eingekauft: ' + (dm >= 0 ? eur(dm) + ' gespart.' : eur(-dm) + ' mehr ausgegeben.');
-        $a('s4l').textContent = 'Basis: ' + p.n + (p.n === 1 ? ' Person' : ' Personen') + ' mit beiden Durchläufen.';
+          ? Math.round(dt) + ' Sekunden mehr Aufmerksamkeit haben im Schnitt ' + eur0(dm) + ' gespart.'
+          : 'Bewusst bestellt: ' + (dm >= 0 ? eur0(dm) + ' gespart.' : eur0(-dm) + ' mehr ausgegeben.');
+        $a('s4f').textContent = 'Basis: ' + p.n + (p.n === 1 ? ' Person' : ' Personen') + ' mit beiden Durchläufen.';
       } else { $a('s4w').hidden = false; $a('s4c').hidden = true; }
     }
 
-    // Präsentationsmodus: Abschnitte nacheinander enthüllen (Pfeiltasten / Leertaste)
-    const secs = [...document.querySelectorAll('.sec')];
+    // Präsentationsmodus: Folien nacheinander, Pfeiltasten, Leertaste oder Zahlen 1 bis 5
+    const secs = [...document.querySelectorAll('.sl')];
     let cur = 0;
     function showSec(i) {
       cur = Math.max(0, Math.min(secs.length - 1, i));
       secs.forEach((s, k) => s.classList.toggle('cur', k === cur));
       $a('pos').textContent = (cur + 1) + ' / ' + secs.length;
-      secs[cur].querySelectorAll('.huge,.kpi .v').forEach(el => { if (shown[el.id] != null) { const v = shown[el.id]; shown[el.id] = 0; count(el.id, v, el.id[0] === 'k' ? (el.id === 'k1' ? fTm : fEur) : el.id === 's1t' ? fEur : el.id === 's0n' ? fInt : fPct); } });
+      secs[cur].querySelectorAll('.num[id]').forEach(el => { const v = shown[el.id]; if (v != null && fmts[el.id]) { shown[el.id] = 0; count(el.id, v, fmts[el.id]); } });
+      secs[cur].querySelectorAll('.seg,.bar i,.cb').forEach(el => { const w = el.style.width, h = el.style.height; if (w) { el.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => el.style.width = w)); } if (h && el.classList.contains('cb')) { el.style.height = '0'; requestAnimationFrame(() => requestAnimationFrame(() => el.style.height = h)); } });
     }
     function pres(on) {
       document.body.classList.toggle('pres', on);
-      if (on) { showSec(0); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch (e) {} }
+      if (on) { showSec(cur); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch (e) {} }
       else { try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} }
     }
-    $a('pres').onclick = () => { if (!$a('pin').value.trim()) { $a('err').textContent = 'Bitte zuerst Admin-Passwort eingeben.'; return; } refresh(); pres(true); };
+    $a('pres').onclick = () => { if (!demo && !$a('pin').value.trim()) { $a('err').textContent = 'Bitte zuerst Admin-Passwort eingeben.'; return; } refresh(); cur = 0; pres(true); };
+    $a('demo').onclick = () => { demo = !demo; $a('demoTag').style.display = demo ? 'inline-block' : 'none'; $a('demo').textContent = demo ? 'Echte Daten' : 'Beispieldaten'; Object.keys(shown).forEach(k => shown[k] = null); refresh(); };
     $a('exit').onclick = () => pres(false);
     $a('next').onclick = () => showSec(cur + 1);
     $a('prev').onclick = () => showSec(cur - 1);
     document.addEventListener('keydown', e => {
       if (!document.body.classList.contains('pres')) return;
       if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); showSec(cur + 1); }
-      if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); showSec(cur - 1); }
-      if (e.key === 'Escape') pres(false);
+      else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); showSec(cur - 1); }
+      else if (e.key >= '1' && e.key <= String(secs.length)) { showSec(Number(e.key) - 1); }
+      else if (e.key === 'Escape') pres(false);
     });
-
     const saved = ss('tm_pin'); if (saved) $a('pin').value = saved;
     $a('go').onclick = refresh;
     $a('pin').addEventListener('keydown', e => { if (e.key === 'Enter') refresh(); });
-    $a('reset').onclick = async () => { if (confirm('Wirklich alle Teilnahmen und Ergebnisse löschen?')) { await call('admin_reset'); Object.keys(shown).forEach(k => shown[k] = null); refresh(); } };
+    $a('reset').onclick = async () => {
+      if (demo) { $a('err').textContent = 'Beispieldaten lassen sich nicht löschen.'; return; }
+      if (confirm('Wirklich alle Teilnahmen und Ergebnisse löschen?')) {
+        const pin = $a('pin').value.trim();
+        try { const r = await db.rpc('admin_reset', { p_pin: pin }); if (r.error) $a('err').textContent = r.error.message; } catch (e) {}
+        Object.keys(shown).forEach(k => shown[k] = null); refresh();
+      }
+    };
     refresh(); setInterval(refresh, 3000);
   })();
   </script>
